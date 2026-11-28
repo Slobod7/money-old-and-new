@@ -18,3 +18,7 @@ assets/img/samples/
 
 # Python bytecode from the data scripts
 __pycache__/
+
+# The IndexNow sender's list of what it sent, when run by hand
+.indexnow-state.json
+.indexnow-state.json.tmp

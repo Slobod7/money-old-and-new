@@ -75,6 +75,19 @@ The site is set up for Cloudflare Web Analytics, and it's off until you add a to
 
 Add your domain in Search Console and verify it with the DNS record it gives you. Then submit `https://YOUR-DOMAIN/sitemap.xml`. The sitemap, RSS feed (`/feed.xml`) and `robots.txt` are generated automatically.
 
+## Bing and the other search engines (IndexNow)
+
+Bing's index also feeds DuckDuckGo's, Yahoo's and Ecosia's results, and Microsoft's Copilot, so it's worth as much care as Google.
+
+1. **Bing Webmaster Tools.** Sign in at [bing.com/webmasters](https://www.bing.com/webmasters) and choose **Import from Google Search Console**. It brings the verified domain and the sitemap across, so there's nothing to verify again. Its AI Performance report shows which pages Copilot cites, and for which searches.
+2. **IndexNow** tells Bing and the other search engines that take part (Yandex, Seznam, Naver, Yep and a few more; not Google) when a page is new, changed or gone. `.github/workflows/indexnow.yml` runs `scripts/submit-indexnow.py` every three hours. It reads the live sitemap, compares it with what it sent last time, and sends the difference. A data page counts as changed when its data does, because its date in the sitemap follows the data. A new article also sends the home page and the Articles page. The first run sends every page once.
+   - **The key** is the file `a11f69604f3e48681b6dded293950c9d.txt` at the root of the repository: it's named after the key and holds the key, and the search engines fetch it to check the pages are yours. It's public by design. Don't rename, edit or delete it. To change the key, replace it with one new file whose name and contents match; there must be only one.
+   - **What was sent** is kept in GitHub's Actions cache between runs, not in the repository. If the cache is lost, the next run sends every page again, which does no harm.
+   - **To see what it would send** without sending anything: Actions → Tell search engines what changed → Run workflow, with "Only show what it would send" ticked. On your own computer: `python3 scripts/submit-indexnow.py --state .indexnow-state.json --dry-run`.
+   - **A failed run needs you**, and its log says why: IndexNow refused the key or the addresses, the key file is missing or wrong, or the sitemap looks broken. A passing problem (no connection, IndexNow busy) only shows a warning and is tried again on the next run. The run fails if it has gone on for a day.
+   - Tests: `python3 -m unittest tests/test_indexnow.py`.
+3. **Brave** runs its own index and has no webmaster tools. It won't crawl what Googlebot can't, so nothing here needs changing. You can ask it to crawl a page at [search.brave.com/submit-url](https://search.brave.com/submit-url).
+
 ## Structured data (schema markup)
 
 Every page carries schema.org markup (JSON-LD) that tells search engines what the page is and who wrote it. You don't write it: `_includes/schema.html` builds it from `_config.yml` and each page's front matter.
@@ -884,7 +897,8 @@ The file keeps to a simple form, described at its top, so the script can read it
 | `_data/minimum_wage_national.yml` | Ireland's and Spain's legal rates, typed by hand from the laws. Check by its `review_by` date, which the review-date check reads |
 | `_data/review_dates.yml` | The facts typed by hand that go out of date, each with the date to check it by (see "Review dates") |
 | `scripts/`, `tests/` | The data update scripts, the review-date check and the tests. Not published |
-| `.github/workflows/` | The update of the oil and ECB data on the 2nd and the 18th of each month and of the old-vs-new, inflation-by-country and minimum wage data on the 18th, with the review-date check; the twice-weekly update of the fuel prices; and the Sunday rebuild that publishes scheduled posts |
+| `.github/workflows/` | The update of the oil and ECB data on the 2nd and the 18th of each month and of the old-vs-new, inflation-by-country and minimum wage data on the 18th, with the review-date check; the twice-weekly update of the fuel prices; the Sunday rebuild that publishes scheduled posts; and the IndexNow send every three hours (see "Bing and the other search engines") |
+| `a11f69604f3e48681b6dded293950c9d.txt` | The IndexNow key file. Don't rename, edit or delete it |
 | `assets/fonts/` | Archivo and Besley, hosted here so visitors' browsers never contact Google |
 | `assets/brand/` | The approved identity: `wordmark.svg`, `gateway.svg` and `favicon.svg`. Don't edit these by hand |
 | `assets/img/guides/` | Images that belong to the articles |
