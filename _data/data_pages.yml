@@ -25,7 +25,7 @@
   url: /data/brent-oil-price-history/
 - label: Map
   title: Petrol and diesel prices in Europe
-  description: "A litre in each EU country this week, and how much of it is tax."
+  description: "A litre in each EU country this week, how much of it is tax, and how prices follow crude oil."
   url: /data/europe-fuel-prices/
 - label: Calculator
   title: Fuel cost calculator

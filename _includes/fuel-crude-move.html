@@ -1,0 +1,6 @@
+{%- comment -%}
+One fuel's move in the fuel page's crude oil sentence: "has fallen 19.6 cents, 108% of crude's fall". p is one fuel's
+part of a swing in _data/fuel_crude.json; move is "fall" or "rise"; short leaves out "of crude's fall", for the second
+fuel in the sentence.
+{%- endcomment -%}
+{%- if include.p.way == "not moved" -%}has not moved{%- else -%}has {{ include.p.way }} {{ include.p.size }} cents{% if include.p.share != nil %}, {{ include.p.share | replace: "-", "−" }}%{% unless include.short %} of crude’s {{ include.move }}{% endunless %}{% endif %}{%- endif -%}

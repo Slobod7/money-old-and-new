@@ -818,6 +818,36 @@ a:hover { text-decoration-thickness: 2px; }
   .bank-figures > div { padding: 16px; }
 }
 
+/* Crude oil and the pump, on the fuel prices page (_includes/fuel-crude-chart.html, assets/js/fuel-crude.js). The chart
+   is the bank rates chart's layout with three lines: diesel clay, petrol teal, Brent in a thinner ink. These are colours
+   the bank chart already uses and passed the colour-blind check (teal and clay, deutan 10.3); the key and the end
+   labels name every line. The two tables beside it share the bank page's tables: a figure with its share beneath. */
+.crude-chart { --bank-right: 120px; }
+.crude-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.crude-line.is-diesel { stroke: #BD7138; }
+.crude-line.is-petrol { stroke: #419883; }
+.crude-line.is-crude { stroke: var(--text); stroke-width: 1.5; }
+.crude-dot.is-diesel { background: #BD7138; }
+.crude-dot.is-petrol { background: #419883; }
+.crude-dot.is-crude { background: var(--text); }
+.crude-chart .oil-summary { color: var(--muted); font-size: 14px; }
+.fuel-table.crude-swings, .fuel-table.crude-table { min-width: 0; max-width: 760px; }
+.fuel-table.crude-swings thead th, .fuel-table.crude-table thead th, .fuel-table.crude-table thead .fuel-sort { white-space: normal; }
+.fuel-table.crude-swings tbody th, .fuel-table.crude-swings tbody td, .fuel-table.crude-table tbody th, .fuel-table.crude-table tbody td { vertical-align: top; }
+.fuel-table.crude-swings tbody th { white-space: normal; }
+.crude-swings small, .crude-table small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.crude-swings tbody tr.is-marked > *, .crude-table tbody tr.is-marked > * { color: var(--forest); font-weight: 600; }
+.crude-swings tbody tr.is-marked small, .crude-table tbody tr.is-marked small { font-weight: 400; }
+.crude-table td[data-empty] { color: var(--muted); }
+.crude-table th[aria-sort="ascending"] .fuel-sort::after { content: "\00a0\2191"; }
+.crude-table th[aria-sort="descending"] .fuel-sort::after { content: "\00a0\2193"; }
+@media (max-width: 600px) {
+  .crude-chart { --bank-right: 0px; }
+  .fuel-table.crude-swings, .fuel-table.crude-table { font-size: 13px; }
+  .fuel-table.crude-swings th, .fuel-table.crude-swings td { padding-right: 6px; }
+  .crude-swings small { white-space: normal; }
+}
+
 /* The variable-rate mortgage chart (_includes/variable-mortgages-chart.html): plain HTML and CSS bars, one per country,
    most variable first, each growing from one baseline with its value at the tip. Muted bars; the countries the
    article contrasts in forest with their names in bold; the euro area beneath a divider. */

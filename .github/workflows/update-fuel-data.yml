@@ -1,11 +1,13 @@
 # Updates the fuel prices page twice a week: runs scripts/update-fuel-data.py, which downloads the European
 # Commission's Weekly Oil Bulletin, then scripts/update-uk-fuel-data.py, which adds the UK's prices for the fuel cost
-# calculator, and commits their three files, but only when the data changed.
+# calculator, then scripts/update-fuel-crude-data.py, which matches the bulletin with Brent crude for the page's crude
+# oil chart and tables, and commits their four files, but only when the data changed.
 # The Commission publishes a week's prices a few days after its Monday. Friday's run normally picks them up;
 # Monday's run catches a bulletin that came out late. A run that finds nothing new changes nothing.
 # If the download fails or looks wrong, the script stops with an error and leaves its files as they were: the old
 # week stays on the site, dated as such, and this run shows as failed (GitHub emails you about failed runs).
-# A failed UK download doesn't hold back the EU prices: they are still committed, and the run then shows as failed.
+# A failed UK or Brent download doesn't hold back the EU prices: they are still committed, and the run then shows as
+# failed. Brent comes from EIA, which updates once a week, so the crude figures can trail the prices by a week.
 name: Update fuel data
 
 on:
@@ -35,10 +37,15 @@ jobs:
         continue-on-error: true
         run: python3 scripts/update-uk-fuel-data.py
 
+      - name: Match the bulletin with Brent crude
+        id: crude
+        continue-on-error: true
+        run: python3 scripts/update-fuel-crude-data.py
+
       - name: Commit if the data changed
         id: commit
         run: |
-          files="_data/fuel_prices.json assets/data/fuel.json _data/uk_fuel_prices.json"
+          files="_data/fuel_prices.json assets/data/fuel.json _data/uk_fuel_prices.json _data/fuel_crude.json"
           if git diff --quiet -- $files; then
             echo "No change in the data, so nothing to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -62,4 +69,10 @@ jobs:
         if: ${{ steps.uk.outcome == 'failure' }}
         run: |
           echo "The UK prices were not updated; see the 'Download the UK prices' step. The EU prices were handled as usual."
+          exit 1
+
+      - name: Fail the run if the Brent match failed
+        if: ${{ always() && steps.crude.outcome == 'failure' }}
+        run: |
+          echo "The crude oil figures were not updated; see the 'Match the bulletin with Brent crude' step. The EU prices were handled as usual."
           exit 1

@@ -1,0 +1,87 @@
+{%- comment -%}
+The crude oil chart: what a litre's worth of Brent crude cost in euros, against the EU average price of petrol and
+diesel before tax, month by month since January 2005.
+  {% include fuel-crude-chart.html id="fuel-crude" %}
+Optional: title (a heading above the chart). source_in_method: omit the source caption when the host page has its own
+sources section. Away from /data/europe-fuel-prices/, the caption ends with a link to that page, and the comment
+before the figure lets that page find the articles that use the chart (_includes/data-articles.html).
+Jekyll draws it from _data/fuel_crude.json (scripts/update-fuel-crude-data.py) as inline SVG, so it reads the same
+without JavaScript, and the table beneath has every month. assets/js/fuel-crude.js, added once per page below, adds a
+readout on hover, tap and the arrow keys, read from that table. It shares the bank rates chart's layout (ecb-*, bank-end).
+Lines: diesel clay, petrol teal, crude in ink, the colours of the bank chart, which passed the colour-blind check. Each
+is named in the key above and, on wider screens, at its end.
+{%- endcomment -%}
+{%- assign cc = include.id | default: "fuel-crude" -%}
+{%- assign cd = site.data.fuel_crude -%}
+{%- assign cn = cd.months -%}
+{%- assign ctop = cd.top -%}
+{%- assign c_last = cd.rows | last -%}
+{%- assign c_y0 = cd.from | slice: 0, 4 | plus: 0 -%}{%- assign c_y1 = c_last[0] | slice: 0, 4 | plus: 0 -%}
+{%- assign c_steps = cd.ticks.size | minus: 1 -%}
+{%- capture c_from %}{{ cd.from | append: "-01" | date: "%B %Y" }}{% endcapture -%}
+{%- capture c_to %}{{ c_last[0] | append: "-01" | date: "%B %Y" }}{% endcapture -%}
+{%- comment -%} Each line's class, its name and its column in cd.rows {%- endcomment -%}
+{%- assign c_names = "diesel:Diesel before tax:3,petrol:Petrol before tax:2,crude:Brent crude:1" | split: "," -%}
+{%- capture c_desc -%}
+Line chart, month by month from {{ c_from }} to {{ c_to }}: what a litre’s worth of Brent crude cost in euros, against the EU average price of petrol and diesel before tax. In {{ c_to }}: diesel €{{ c_last[3] }}, petrol €{{ c_last[2] }} and Brent €{{ c_last[1] }} a litre. Every month is in the table below.
+{%- endcapture -%}
+<!--uses:/data/europe-fuel-prices/-->
+<figure class="oil-widget bank-chart crude-chart" id="{{ cc }}" data-crude-chart data-months="{{ cn }}" data-top="{{ ctop }}">
+{%- if include.title %}
+<h3 class="oil-title">{{ include.title }}</h3>
+{%- endif %}
+<p class="oil-summary">Between crude and each line is the rest of the price before tax: refining, then distribution and retail, each with its costs and profits.</p>
+<p hidden id="{{ cc }}-desc">{{ c_desc }}</p>
+<div class="ecb-plots" data-plots role="img" aria-label="{{ c_desc | escape }}">
+<div class="ecb-head">
+<p class="ecb-panel">EU average, euros a litre</p>
+<ul class="oil-key">
+{%- for nm in c_names %}{% assign kv = nm | split: ":" %}
+<li><svg class="oil-swatch" viewBox="0 0 24 10" aria-hidden="true"><line class="crude-line is-{{ kv[0] }}" x1="1" x2="23" y1="5" y2="5"/></svg>{{ kv[1] }}</li>
+{%- endfor %}
+</ul>
+</div>
+<div class="ecb-plot bank-plot crude-plot" data-panel style="--span: {{ c_steps }}">
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+{%- for t in cd.ticks %}
+<line class="{% if forloop.first %}oil-axis{% else %}oil-grid{% endif %}" x1="0" x2="1000" y1="{{ 100 | minus: t[1] | times: 10 | round: 1 }}" y2="{{ 100 | minus: t[1] | times: 10 | round: 1 }}"/>
+{%- endfor %}
+{%- for nm in c_names %}{% assign kv = nm | split: ":" %}{% assign k = kv[2] | plus: 0 %}
+<polyline class="crude-line is-{{ kv[0] }}" points="{% for row in cd.rows %}{{ forloop.index0 | plus: 0.5 | times: 1000.0 | divided_by: cn | round: 1 }},{{ ctop | minus: row[k] | times: 1000.0 | divided_by: ctop | round: 1 }}{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}"/>
+{%- endfor %}
+</svg>
+{%- for t in cd.ticks %}
+<span class="ecb-y" style="bottom: {{ t[1] }}%">{{ t[0] }}</span>
+{%- endfor %}
+{%- for e in cd.ends %}{% assign c_label = "" %}{% for nm in c_names %}{% assign kv = nm | split: ":" %}{% if kv[0] == e[0] %}{% assign c_label = kv[1] | split: " " | first %}{% endif %}{% endfor %}
+<span class="bank-end" aria-hidden="true" style="bottom: {{ e[2] | times: 100.0 | divided_by: ctop | round: 2 }}%"><strong>{{ e[1] }}</strong> {% if e[0] == "crude" %}Brent{% else %}{{ c_label }}{% endif %}</span>
+{%- endfor %}
+</div>
+<div class="ecb-x">
+{%- for y in (c_y0..c_y1) %}{% assign k = y | minus: 2004 %}{% assign m2 = k | modulo: 2 %}{% assign m4 = k | modulo: 4 %}{% if y > c_y0 and m2 == 0 %}
+<span{% if m4 != 0 %} class="is-minor"{% endif %} style="left: {{ y | minus: c_y0 | times: 1200.0 | divided_by: cn | round: 2 }}%">{{ y }}</span>
+{%- endif %}{% endfor %}
+</div>
+</div>
+<details class="oil-data">
+<summary>Show the data</summary>
+<div class="table-wrap" role="region" aria-label="Brent crude and the EU’s petrol and diesel prices before tax by month" tabindex="0">
+<table class="data ecb-table crude-month-table">
+<thead><tr><th scope="col">Month</th><th scope="col" class="num">Brent crude</th><th scope="col" class="num">Petrol before tax</th><th scope="col" class="num">Diesel before tax</th></tr></thead>
+<tbody>
+{%- for row in cd.rows reversed %}
+<tr data-month="{{ row[0] }}"><th scope="row">{{ row[0] | append: "-01" | date: "%b %Y" }}</th><td class="num">€{{ row[1] }}</td><td class="num">€{{ row[2] }}</td><td class="num">€{{ row[3] }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note">Euros a litre, EU average. Each month is the average of the bulletin’s weeks in it; {{ c_to }} has {{ cd.month_weeks }}, to the week of {{ cd.week | date: "%-d %B" }}. Each week’s Brent is its average over the seven days before the bulletin’s Monday, in euros at the ECB’s rate each day, for a barrel of {{ cd.barrel_litres | round: 3 }} litres.</p>
+</details>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Source: European Commission, Weekly Oil Bulletin; U.S. Energy Information Administration, Brent spot price; European Central Bank, euro reference rate. To the week of {{ cd.week | date: "%-d %B %Y" }}. Updated {{ cd.updated | date: "%-d %B %Y" }}.{% unless page.url == "/data/europe-fuel-prices/" %} <a href="{{ '/data/europe-fuel-prices/' | relative_url }}#fuel-crude-title">Every country and the full data</a>.{% endunless %}</figcaption>
+{%- endunless %}
+</figure>
+{%- unless crude_chart_script %}
+{%- assign crude_chart_script = true %}
+<script src="{{ '/assets/js/fuel-crude.js' | relative_url }}" defer></script>
+{%- endunless %}

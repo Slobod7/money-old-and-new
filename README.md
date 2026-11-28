@@ -585,7 +585,7 @@ What a litre of petrol and diesel costs in each of the 27 EU countries this week
 
 One per page. Away from the fuel page it carries its own source line, ending with a link to the full page, and the fuel page then shows a card leading to the latest article that uses it.
 
-The page has three parts, all driven by `assets/js/fuel-prices.js`:
+The page has three parts driven by `assets/js/fuel-prices.js`, then a crude oil part of its own (see "Crude oil and the pump" below):
 
 - **The map** (`_includes/fuel-map.html`), shaded by price or by four-week change, for petrol (Euro-super 95) or diesel, with a card beside it that splits one place's price into the part before tax and the tax. Without JavaScript it shows petrol prices, each country links to its row in the table, and the card shows the EU average.
 - **Compare two countries**: the answer as a sentence, the figures side by side, and two years of weekly prices at the pump, before tax, or the tax alone. This part needs JavaScript.
@@ -635,6 +635,36 @@ node tests/fuel-prices.cjs
 ```
 
 The first runs the script on a small workbook it makes itself: the latest week, the tax subtraction, a skipped week, a missing country, repeated figures, and the files it must refuse. The second checks that every figure the script printed for the page is the figure the page's JavaScript works out from the weekly history, then the comparison's sentences. Run both after changing either file.
+
+### Crude oil and the pump
+
+Three sections near the end of the fuel page set the price of petrol and diesel before tax against Brent crude, week by week since January 2005: a chart of the EU average, month by month; a table of every big swing in crude with what the EU's prices before tax did over the same weeks; and, for the swing still going, the same for each country. To put the chart in an article, paste:
+
+```liquid
+{% include fuel-crude-chart.html id="fuel-crude" %}
+```
+
+Away from the fuel page it carries its own source line, ending with a link to the full page, and the fuel page's "This data in an article" card then finds the article. `assets/js/fuel-crude.js` adds the chart's readout (each month's three prices and each fuel's gap to crude) and sorts the country table; without it, both read the same.
+
+**How crude is matched.** Each bulletin week is matched with Brent's average over the seven days before its Monday: EIA's daily spot price in dollars a barrel (RBRTE), divided by the ECB's dollar rate that day (or the last before it) and by 158.987 litres a barrel. A week waits until EIA's prices reach the Friday before its Monday. Each month on the chart is the average of its bulletin weeks, so it won't match the Brent page's calendar-month figures; that is why the chart shows Brent in euros a litre only.
+
+**How swings are found.** In the weekly figures, a high counts once Brent has fallen 25% below it, a low once it has risen 25% above it (`SWING` in the script). The series' first high or low is never a turn, since nothing shows how the price got there. The last swing runs from the last turn to the latest week, shown as running "to now". Each fuel's move is shown in cents and as a share of crude's; the share is left out when crude moved less than 5 cents (`SHARE_FROM`). Nothing is typed by hand: a new swing appears by itself once crude turns.
+
+**What the page says about the gap.** Only what the sources support: the bulletin doesn’t split the price before tax, and EIA's pages on [diesel](https://www.eia.gov/energyexplained/diesel-fuel/factors-affecting-diesel-prices.php) and [petrol](https://www.eia.gov/energyexplained/gasoline/factors-affecting-gasoline-prices.php) prices name its parts (crude, refining, then distribution and retail, each with costs and profits). Neither says who keeps a widening gap, so the page doesn't either.
+
+`scripts/update-fuel-crude-data.py` downloads the bulletin's workbook again, EIA's daily Brent and the ECB's daily dollar rate, and writes `_data/fuel_crude.json` (about 19 KB). It runs as its own step in the weekly fuel job, after the UK prices: if EIA or the ECB fails, the EU prices are still committed and the run then shows as failed. It refuses a stale bulletin, Brent more than two weeks behind it, a month with no matched week, fewer than 1,000 matched weeks, and implausible prices or rates, and leaves the file as it was. By hand, from this folder:
+
+```bash
+python3 scripts/update-fuel-crude-data.py
+```
+
+Then commit `_data/fuel_crude.json`. It takes a workbook path like the fuel script. To check it:
+
+```bash
+python3 -m unittest tests/test_fuel_crude_updater.py
+```
+
+It runs the script on a workbook and a Brent series it makes itself, with steps whose results can be worked out by hand, then checks the saved file against `assets/data/fuel.json`: every country's move in the last swing must be the same subtraction from the fuel page's own weekly history.
 
 ## Fuel cost calculator
 
