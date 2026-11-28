@@ -773,6 +773,51 @@ a:hover { text-decoration-thickness: 2px; }
   .ecb-episodes .is-last { bottom: auto; top: calc(100% + 5px); }
 }
 
+/* The savings and mortgage rates page (data/savings-and-mortgage-rates.html, _includes/bank-rates-chart.html). The
+   chart shares the ECB chart's layout (ecb-*) in one taller panel, with each line named at its end on wider screens.
+   Lines: mortgages in the accent, term deposits teal, instant access clay, the ECB's rate as a thinner step in ink.
+   The palette passes the colour-blind check against the page (worst pair ink and cherry, protan 8.1); the end labels
+   and the key name every line, so colour is never the only cue. */
+.bank-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 0 0 64px; }
+.bank-figures > div { padding: 20px 22px 22px; border: 1px solid var(--rule); }
+.bank-figures dt { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
+.bank-figures dd { margin: 0; }
+.bank-figures strong { display: block; color: var(--forest); font-size: clamp(28px, 2.4vw, 34px); font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.bank-figures span { display: block; margin-top: 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.bank-figures small { display: block; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.bank-chart { --ecb-unit: 46px; --ecb-left: 40px; --bank-right: 150px; }
+.bank-chart .ecb-plot, .bank-chart .ecb-x, .bank-chart .ecb-episodes { margin-right: var(--bank-right); }
+.bank-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.bank-line.is-mortgage { stroke: var(--accent); }
+.bank-line.is-term { stroke: #419883; }
+.bank-line.is-overnight { stroke: #BD7138; }
+.bank-line.is-ecb { stroke: var(--text); stroke-width: 1.5; }
+.bank-dot.is-mortgage { background: var(--accent); }
+.bank-dot.is-term { background: #419883; }
+.bank-dot.is-overnight { background: #BD7138; }
+.bank-dot.is-ecb { background: var(--text); }
+.bank-end { position: absolute; left: calc(100% + 12px); transform: translateY(50%); font-size: 13px; line-height: 1; white-space: nowrap; }
+.bank-end strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.oil-widget .ecb-tip .ecb-tip-row.is-extra { color: var(--muted); }
+.oil-widget .ecb-tip .ecb-tip-row:not(.is-extra) + .is-extra { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--rule); }
+.oil-widget.bank-list .fuel-sort-hint { margin: 0 0 6px; }
+.bank-table thead th, .bank-table thead .fuel-sort, .bank-cycles thead th { white-space: normal; }
+.bank-table th[aria-sort="ascending"] .fuel-sort::after { content: "\00a0\2191"; }
+.bank-table th[aria-sort="descending"] .fuel-sort::after { content: "\00a0\2193"; }
+.bank-table tbody tr.is-marked > * { color: var(--forest); font-weight: 600; }
+.bank-table td[data-empty] { color: var(--muted); }
+.bank-cycles tbody th, .bank-cycles tbody td { vertical-align: top; }
+.bank-cycles small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+@media (max-width: 900px) {
+  .bank-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .bank-chart { --ecb-unit: 34px; --ecb-left: 34px; --bank-right: 0px; }
+  .bank-end { display: none; }
+  .bank-figures { gap: 12px; margin-bottom: 48px; }
+  .bank-figures > div { padding: 16px; }
+}
+
 /* The variable-rate mortgage chart (_includes/variable-mortgages-chart.html): plain HTML and CSS bars, one per country,
    most variable first, each growing from one baseline with its value at the tip. Muted bars; the countries the
    article contrasts in forest with their names in bold; the euro area beneath a divider. */

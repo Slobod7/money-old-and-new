@@ -1,0 +1,100 @@
+{%- comment -%}
+The bank rates chart: what euro area banks pay on instant access and new term deposits and charge on new mortgages,
+against the ECB's deposit rate, month by month since January 2003, with each run of ECB rate rises shaded.
+  {% include bank-rates-chart.html id="bank-rates" %}
+Optional: title (a heading above the chart). source_in_method: omit the source caption when the host page has its own
+sources section. Away from /data/savings-and-mortgage-rates/, the caption ends with a link to that page, and the comment
+before the figure lets that page find the articles that use the chart (_includes/data-articles.html).
+Jekyll draws it from _data/bank_rates.json (scripts/update-bank-rates-data.py) as inline SVG, so it reads the same
+without JavaScript, and the table beneath has every month. assets/js/bank-rates.js, added once per page below, adds a
+readout on hover, tap and the arrow keys, read from that table. It shares the ECB chart's layout classes (ecb-*).
+Lines: mortgages cherry, term deposits teal, instant access clay, the ECB's rate in ink as a step; each is named in the
+key above and, on wider screens, at its end. Notice accounts and inflation are in the readout and the table only.
+{%- endcomment -%}
+{%- assign bc = include.id | default: "bank-rates" -%}
+{%- assign bd = site.data.bank_rates -%}
+{%- assign bn = bd.months -%}
+{%- assign blo = bd.scale[0] -%}{%- assign bhi = bd.scale[1] -%}{%- assign bspan = bhi | minus: blo -%}
+{%- assign b_first = bd.rows | first -%}{%- assign b_last = bd.rows | last -%}
+{%- assign b_y0 = bd.from | slice: 0, 4 | plus: 0 -%}{%- assign b_y1 = bd.month | slice: 0, 4 | plus: 0 -%}
+{%- assign b_open = bd.cycles | last -%}
+{%- assign b_words = "no,one,two,three,four,five,six,seven,eight,nine" | split: "," -%}
+{%- capture b_from %}{{ bd.from | append: "-01" | date: "%B %Y" }}{% endcapture -%}
+{%- capture b_to %}{{ bd.month | append: "-01" | date: "%B %Y" }}{% endcapture -%}
+{%- comment -%} Each line's name and its column in bd.rows; the key, the end labels and the readout use them {%- endcomment -%}
+{%- assign b_names = "mortgage:New mortgages,term:New term deposits,ecb:ECB deposit rate,overnight:Instant access" | split: "," -%}
+{%- capture b_desc -%}
+Line chart of euro area bank rates for households from {{ b_from }} to {{ b_to }}: the rate on new mortgages, on new term deposits of up to a year and on instant access deposits, with the ECB’s deposit rate as a step line. In {{ b_to }}: new mortgages {{ b_last[5] }}%, new term deposits {{ b_last[4] }}%, the ECB’s deposit rate {{ b_last[1] }}%, instant access {{ b_last[2] }}%. Shaded: the ECB’s {{ b_words[bd.cycles.size] }} runs of rate rises, {% for c in bd.cycles %}{% if forloop.last and forloop.length > 1 %}and {% endif %}{{ c.label }}{% if forloop.last %}.{% else %}, {% endif %}{% endfor %} Every month is in the table below.
+{%- endcapture -%}
+<!--uses:/data/savings-and-mortgage-rates/-->
+<figure class="oil-widget bank-chart" id="{{ bc }}" data-bank-chart data-months="{{ bn }}" data-scale="{{ blo }} {{ bhi }}" data-cycles="{% for c in bd.cycles %}{{ c.i0 }} {{ c.i1 }} {{ c.label }}{% unless forloop.last %};{% endunless %}{% endfor %}">
+{%- if include.title %}
+<h3 class="oil-title">{{ include.title }}</h3>
+{%- endif %}
+<p class="oil-summary">Shaded: the months from each of the ECB’s first rate rises to the last month before it cut.{% if b_open.open %} The last run is still going.{% endif %}</p>
+<p hidden id="{{ bc }}-desc">{{ b_desc }}</p>
+<div class="ecb-plots" data-plots role="img" aria-label="{{ b_desc | escape }}">
+<div class="ecb-head">
+<p class="ecb-panel">Rates for households, % a year</p>
+<ul class="oil-key">
+{%- for nm in b_names %}{% assign kv = nm | split: ":" %}
+<li><svg class="oil-swatch" viewBox="0 0 24 10" aria-hidden="true"><line class="bank-line is-{{ kv[0] }}" x1="1" x2="23" y1="5" y2="5"/></svg>{{ kv[1] }}</li>
+{%- endfor %}
+</ul>
+</div>
+<div class="ecb-episodes">
+{%- for c in bd.cycles %}
+<span{% if forloop.last %} class="is-last"{% endif %} style="left: {{ c.i0 | plus: c.i1 | times: 50.0 | divided_by: bn | round: 2 }}%">{{ c.label }}</span>
+{%- endfor %}
+</div>
+<div class="ecb-plot bank-plot" data-panel style="--span: {{ bspan }}">
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+{%- for c in bd.cycles %}
+<rect class="ecb-band" x="{{ c.i0 | times: 1000.0 | divided_by: bn | round: 2 }}" y="0" width="{{ c.i1 | minus: c.i0 | times: 1000.0 | divided_by: bn | round: 2 }}" height="1000"/>
+{%- endfor %}
+{%- for t in (blo..bhi) %}
+<line class="{% if t == 0 %}oil-axis{% else %}oil-grid{% endif %}" x1="0" x2="1000" y1="{{ bhi | minus: t | times: 1000.0 | divided_by: bspan | round: 1 }}" y2="{{ bhi | minus: t | times: 1000.0 | divided_by: bspan | round: 1 }}"/>
+{%- endfor %}
+{%- comment -%} The ECB's rate as a step: each month-end rate holds across its month {%- endcomment -%}
+{%- assign b_prev = b_first[1] %}
+<path class="bank-line is-ecb" d="M0,{{ bhi | minus: b_prev | times: 1000.0 | divided_by: bspan | round: 1 }}{% for row in bd.rows offset: 1 %}{% if row[1] != b_prev %} H{{ forloop.index | times: 1000.0 | divided_by: bn | round: 1 }} V{{ bhi | minus: row[1] | times: 1000.0 | divided_by: bspan | round: 1 }}{% assign b_prev = row[1] %}{% endif %}{% endfor %} H1000"/>
+{%- for k in (2..5) %}{% if k != 3 %}
+{%- case k %}{% when 2 %}{% assign b_cls = "overnight" %}{% when 4 %}{% assign b_cls = "term" %}{% else %}{% assign b_cls = "mortgage" %}{% endcase %}
+<polyline class="bank-line is-{{ b_cls }}" points="{% for row in bd.rows %}{{ forloop.index0 | plus: 0.5 | times: 1000.0 | divided_by: bn | round: 1 }},{{ bhi | minus: row[k] | times: 1000.0 | divided_by: bspan | round: 1 }}{% unless forloop.last %}{{ " " }}{% endunless %}{% endfor %}"/>
+{%- endif %}{% endfor %}
+</svg>
+{%- for t in (blo..bhi) %}
+<span class="ecb-y" style="bottom: {{ t | minus: blo | times: 100.0 | divided_by: bspan | round: 2 }}%">{{ t | replace: "-", "−" }}%</span>
+{%- endfor %}
+{%- for e in bd.ends %}{% assign b_label = "" %}{% for nm in b_names %}{% assign kv = nm | split: ":" %}{% if kv[0] == e[0] %}{% assign b_label = kv[1] %}{% endif %}{% endfor %}
+<span class="bank-end" aria-hidden="true" style="bottom: {{ e[2] | minus: blo | times: 100.0 | divided_by: bspan | round: 2 }}%"><strong>{{ e[1] | replace: "-", "−" }}%</strong> {{ b_label }}</span>
+{%- endfor %}
+</div>
+<div class="ecb-x">
+{%- for y in (b_y0..b_y1) %}{% assign k = y | minus: 2004 %}{% assign m2 = k | modulo: 2 %}{% assign m4 = k | modulo: 4 %}{% if y > b_y0 and m2 == 0 %}
+<span{% if m4 != 0 %} class="is-minor"{% endif %} style="left: {{ y | minus: b_y0 | times: 1200.0 | divided_by: bn | round: 2 }}%">{{ y }}</span>
+{%- endif %}{% endfor %}
+</div>
+</div>
+<details class="oil-data">
+<summary>Show the data</summary>
+<div class="table-wrap" role="region" aria-label="Euro area bank rates for households by month" tabindex="0">
+<table class="data ecb-table bank-month-table">
+<thead><tr><th scope="col">Month</th><th scope="col" class="num">ECB deposit rate</th><th scope="col" class="num">Instant access</th><th scope="col" class="num">Notice accounts</th><th scope="col" class="num">New term deposits</th><th scope="col" class="num">New mortgages</th><th scope="col" class="num">Inflation</th></tr></thead>
+<tbody>
+{%- for row in bd.rows reversed %}
+<tr data-month="{{ row[0] }}"><th scope="row">{{ row[0] | append: "-01" | date: "%b %Y" }}</th>{% for k in (1..6) %}<td class="num">{{ row[k] | replace: "-", "−" }}%</td>{% endfor %}</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note">Averages across all banks in the euro area, for households. Instant access and notice accounts: the rate on all the money in them. Term deposits (up to a year) and mortgages: the rate on those agreed that month. The ECB’s rate is the one in force at the end of each month; inflation is the euro area’s over the year to that month.{% if bd.provisional %} {{ b_to }} is provisional.{% endif %}</p>
+</details>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Source: European Central Bank, MFI interest rate statistics and key interest rates; Eurostat, HICP. To {{ b_to }}. Updated {{ bd.updated | date: "%-d %B %Y" }}.{% unless page.url == "/data/savings-and-mortgage-rates/" %} <a href="{{ '/data/savings-and-mortgage-rates/' | relative_url }}">Every country and the full data</a>.{% endunless %}</figcaption>
+{%- endunless %}
+</figure>
+{%- unless bank_chart_script %}
+{%- assign bank_chart_script = true %}
+<script src="{{ '/assets/js/bank-rates.js' | relative_url }}" defer></script>
+{%- endunless %}

@@ -11,6 +11,10 @@
   title: ECB interest rates
   description: "The ECB’s main rates against euro area inflation, by month."
   url: /data/ecb-interest-rates/
+- label: Chart
+  title: Savings and mortgage rates
+  description: "What banks pay savers and charge for new mortgages in each euro country, against the ECB’s rate."
+  url: /data/savings-and-mortgage-rates/
 - label: Map
   title: Inflation by country
   description: "Every EU country’s inflation rate on a map, and each one against the euro area since 1999."

@@ -382,6 +382,45 @@ python3 scripts/update-ecb-data.py
 
 It prints what it wrote, or "No change". Then commit `_data/ecb_rates_inflation.json`.
 
+## Savings and mortgage rates page
+
+`/data/savings-and-mortgage-rates/` (`data/savings-and-mortgage-rates.html`): what banks in each euro area country pay households on instant access, notice accounts and new term deposits, and charge on new mortgages, against the ECB's deposit rate and inflation. It has four euro area figures at the top, a chart since January 2003, a table of every country for the latest month, and a table of what banks passed on in each run of ECB rate rises. The chart can go into an article on its own:
+
+```liquid
+{% include bank-rates-chart.html id="bank-rates" %}
+```
+
+- `id`: a name for this chart, different for each chart on the page.
+- `title` (optional): a heading above the chart.
+
+Jekyll draws the chart as inline SVG, like the ECB chart, whose layout classes it shares. Four lines: new mortgages, new term deposits, the ECB's rate as a step, and instant access, each named in the key and, on screens wider than 600px, at its end (the end labels' heights come from the data file, pushed apart where two rates are close). Notice accounts and inflation are in the readout and the table. `assets/js/bank-rates.js` adds the readout on hover, tap and the arrow keys, reading the chart's own table, and lets the country table sort by any column. No requests, cookies or storage.
+
+### Where the data comes from
+
+| Data | ECB Data Portal series (`{area}`: `U2` for the euro area, or a member's code) |
+|---|---|
+| Instant access: overnight deposits from households, rate on all balances | `MIR.M.{area}.B.L21.A.R.A.2250.EUR.N` |
+| Notice accounts: deposits redeemable at up to three months' notice, all balances | `MIR.M.{area}.B.L23.D.R.A.2250.EUR.N` |
+| New term deposits: agreed maturity up to one year, new business | `MIR.M.{area}.B.L22.F.R.A.2250.EUR.N` |
+| New mortgages: loans for house purchase, new business, all fixed periods | `MIR.M.{area}.B.A2C.A.R.A.2250.EUR.N` |
+| ECB deposit rate, taken at each month-end | `FM.B.U2.EUR.4F.KR.DFR.LEV` |
+
+Inflation is read from `_data/inflation_by_country.json`, so it matches the inflation by country page. The history starts in January 2003: the ECB marks earlier months as estimates. The ECB doesn't publish a notice-account rate for Greece, Portugal or Spain; those cells stay blank. The country table covers whichever members the ECB reports (21 in 2026, with Bulgaria). Romania and other EU countries outside the euro are not in these statistics.
+
+A run of rate rises is found from the deposit rate at month-end: it starts in the month before the first rise and ends with the last month before a cut (or the latest month, while there hasn't been one). Each bank rate is measured from that first month to its highest in the run.
+
+### How it stays up to date
+
+`scripts/update-bank-rates-data.py` downloads the four series for every area and the ECB's rate, reads the inflation file, and writes `_data/bank_rates.json` (about 21 KB). It reuses the oil script's download and file helpers and keeps its rules: the right series, no gaps in the euro area history, plausible rates, at least 20 countries, the latest month no more than four months old, and inflation for that month present. If anything fails, it stops with an error and leaves the file as it was; if nothing changed, it rewrites nothing. Its tests are in `tests/test_bank_rates_updater.py`.
+
+The workflow (**Actions → Update bank rates**) runs it on the 7th and the 14th of each month at 08:40 UTC: the ECB releases a month's figures about five weeks after it ends. To update by hand, from this folder:
+
+```bash
+python3 scripts/update-bank-rates-data.py
+```
+
+It prints what it wrote, or "No change". Then commit `_data/bank_rates.json`.
+
 ## Old-vs-new calculator
 
 What euros put into cash at home, a bank deposit, German bonds, gold, US stocks, European stocks or Bitcoin would be worth today, as a lump sum or every month from any month since January 1999, in today's money or not. Paste this line where you want it:
