@@ -6,6 +6,18 @@ description: "What a litre of petrol and diesel costs in each EU country this we
 permalink: /data/europe-fuel-prices/
 last_modified_at: 2026-11-28
 dataset: fuel_prices
+dataset_schema:
+  name: "Petrol and diesel prices in the EU by country, weekly, with taxes and crude oil since 2005"
+  temporal: "2005-01/.."
+  place: European Union
+  variables:
+    - Euro-super 95 petrol price per litre, with and without taxes
+    - Road diesel price per litre, with and without taxes
+    - Brent crude oil spot price
+  based_on:
+    - https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en
+    - https://www.eia.gov/dnav/pet/hist/RBRTED.htm
+    - https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
 content_checked: 2026-11-14
 crude_checked: 2026-11-28
 jumps:
@@ -169,7 +181,7 @@ faq:
 
 <section class="fuel-section" aria-labelledby="fuel-swings-title">
 <h2 class="section-title" id="fuel-swings-title">Every big swing in crude since {{ fc_first.from | slice: 0, 4 }}</h2>
-<p class="section-intro">Each time Brent moved by {{ fc.swing }}% or more from a high or a low, and how far the EU’s prices before tax moved between the same two weeks. Above 100%, the price before tax moved further than crude; below 100%, less.</p>
+<p class="section-intro">Each time Brent moved by {{ fc.swing }}% or more from a high or a low, and how far the EU’s prices before tax moved between the same two weeks. Above 100%, the price before tax moved further than crude; below 100%, less. Brent’s own price, back to 1990, is on the <a href="{{ '/data/brent-oil-price-history/' | relative_url }}">Brent oil price history</a> page.</p>
 <div class="oil-widget fuel-list bank-list">
 <div class="table-wrap" role="region" aria-label="Each big swing in Brent crude and the move in the EU’s petrol and diesel prices before tax" tabindex="0">
 <table class="data fuel-table crude-swings">

@@ -8,6 +8,20 @@ redirect_from: /ecb-interest-rates/
 content_updated: "2026-11-03"
 last_modified_at: 2026-11-28
 dataset: ecb_rates_inflation
+dataset_schema:
+  name: "ECB interest rates and euro area inflation, monthly since 2007"
+  temporal: "2007-01/.."
+  place: Euro area
+  variables:
+    - ECB deposit facility rate
+    - ECB main refinancing operations rate
+    - Euro area HICP inflation, annual rate
+    - Euro area core inflation (HICP excluding energy, food, alcohol and tobacco), annual rate
+  based_on:
+    - https://data.ecb.europa.eu/data/datasets/FM/FM.B.U2.EUR.4F.KR.DFR.LEV
+    - https://data.ecb.europa.eu/data/datasets/FM/FM.B.U2.EUR.4F.KR.MRR_FR.LEV
+    - https://data.ecb.europa.eu/data/datasets/HICP/HICP.M.U2.N.000000.4D0.ANR
+    - https://data.ecb.europa.eu/data/datasets/HICP/HICP.M.U2.N.XEF000.4D0.ANR
 jumps:
   - { label: Chart, href: "#ecb-rates" }
   - { label: Last changes, href: "#ecb-changes-title" }

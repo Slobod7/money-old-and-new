@@ -6,6 +6,20 @@ description: "What banks in each euro area country pay on instant access, notice
 permalink: /data/savings-and-mortgage-rates/
 last_modified_at: 2026-11-28
 dataset: bank_rates
+dataset_schema:
+  name: "Household savings and mortgage rates in the euro area, by country, monthly since 2003"
+  temporal: "2003-01/.."
+  place: Euro area
+  variables:
+    - Interest rate on household overnight deposits
+    - Interest rate on household deposits redeemable at notice of up to three months
+    - Interest rate on new household deposits with an agreed maturity of up to one year
+    - Interest rate on new loans to households for house purchase
+    - ECB deposit facility rate
+    - HICP inflation, annual rate
+  based_on:
+    - https://data.ecb.europa.eu/data/datasets/MIR
+    - https://data.ecb.europa.eu/data/datasets/FM/FM.B.U2.EUR.4F.KR.DFR.LEV
 content_checked: 2026-11-28
 jumps:
   - { label: Chart, href: "#bank-chart-title" }
@@ -21,7 +35,7 @@ faq:
   - question: "Why do some rates cover all the money and others only new deals?"
     answer: "Instant access and notice accounts can change their rate on any day, so the ECB reports the average on all the money in them. Term deposits and mortgages keep the rate they were agreed at, so it reports the rate on those agreed that month: what banks are offering now. A mortgage fixed years ago is not in the figure."
   - question: "What does “after inflation” mean?"
-    answer: "This site’s subtraction: the rate minus inflation over the past year, in percentage points. Below zero, money earning that rate buys less at the end of a year than at the start, if prices keep rising at the same pace. For a deposit you lock in now, what counts is inflation over the coming year, which nobody knows yet."
+    answer: "This site’s subtraction: the rate minus inflation over the past year, in percentage points. Below zero, money earning that rate buys less at the end of a year than at the start, if prices keep rising at the same pace. For a deposit you lock in now, what counts is inflation over the coming year, which nobody knows yet. To see what saving each month adds up to after inflation and fees, try the [investment calculator](/data/investment-calculator-with-inflation/)."
   - question: "Can I compare one country’s rates with another’s?"
     answer: "With care. The ECB uses the same categories everywhere, but what falls into them differs. In Germany, instant-access savings accounts (Tagesgeld) count as instant access. In France, regulated savings such as the Livret A count as notice accounts, so France’s instant access figure is mostly current accounts. A country’s mortgage rate also depends on how long its mortgages are usually fixed for."
   - question: "Why aren’t Romania, Poland or Sweden here?"

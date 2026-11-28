@@ -1,4 +1,4 @@
-# The cards on the Data page (data/index.html), in this order. To add a card, put the page in data/ and add an entry.
+# The cards on the Data page (data/index.html), in this order, and the list of charts and calculators on the home page (index.html). To add a card, put the page in data/ and add an entry.
 - label: Calculator
   title: Euro inflation calculator
   description: "What your euros would be worth today, across seven kinds of savings and investment."

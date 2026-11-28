@@ -329,6 +329,14 @@ a:hover { text-decoration-thickness: 2px; }
 .latest { padding: 0 0 96px; }
 .latest > .kicker, .read-next .kicker { margin-bottom: 16px; }
 
+/* Charts and calculators on the home page: the data pages as a plain link list (.link-list), in columns where there is room */
+.home-data { padding: 0 0 96px; }
+.home-data > .kicker { margin-bottom: 16px; }
+@media (min-width: 861px) {
+  .home-data .link-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 32px; border-bottom: 1px solid var(--rule); }
+  .home-data .link-list li:last-child { border-bottom: 0; }
+}
+
 .subscribe { padding: 36px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
 .subscribe-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 48px; }
 .subscribe-text { flex: 1 1 320px; }
@@ -890,7 +898,7 @@ a:hover { text-decoration-thickness: 2px; }
   .intro { margin: 0 calc(-1 * var(--gutter)) 48px; padding: 44px var(--gutter) 56px; }
   .intro-old, .intro-new { bottom: -44px; width: 132px; }
   .intro-old .bank { transform: translateY(-34px); }  /* so the crop leaves the columns in view, not just the roof */
-  .latest, .writer { padding-bottom: 64px; }
+  .latest, .writer, .home-data { padding-bottom: 64px; }
   .feature-block { gap: 28px; margin: 0 calc(-1 * var(--gutter)) 64px; padding: 40px var(--gutter); }
   .data-page { padding-top: 36px; }
   .feature-head :is(h1, h2) { margin-bottom: 12px; }

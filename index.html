@@ -143,6 +143,21 @@ faq:
 <p class="home-tool-more"><a class="action" href="{{ '/data/euro-inflation-calculator/' | relative_url }}">Open the euro inflation calculator on its own page</a></p>
 </section>
 
+{%- comment %} Every other page on the Data page, from _data/data_pages.yml, so a new data page shows here as soon as it has a card there. {% endcomment %}
+<section class="home-data" aria-labelledby="home-data-title">
+<h2 id="home-data-title" class="kicker">Charts and calculators</h2>
+<ul class="link-list" role="list">
+{%- for card in site.data.data_pages %}
+{%- unless card.url == '/data/euro-inflation-calculator/' %}
+<li>
+<a href="{{ card.url | relative_url }}">{{ card.title }}</a>
+<p>{{ card.description }}</p>
+</li>
+{%- endunless %}
+{%- endfor %}
+</ul>
+</section>
+
 <section class="writer" aria-labelledby="writer-title">
 {%- assign avatar = site.author.avatar | default: site.author.photo %}
 {%- if avatar and avatar != "" %}

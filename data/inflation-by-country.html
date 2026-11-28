@@ -6,6 +6,19 @@ description: "Annual inflation in the 27 EU countries on a map, split into food,
 permalink: /data/inflation-by-country/
 last_modified_at: 2026-11-27
 dataset: inflation_by_country
+dataset_schema:
+  name: "Inflation by country in the EU: annual HICP rates, monthly since 1999"
+  temporal: "1999-01/.."
+  place: European Union
+  variables:
+    - Annual inflation rate (HICP), all items
+    - Annual inflation rate (HICP), food, alcohol and tobacco
+    - Annual inflation rate (HICP), energy
+    - Annual inflation rate (HICP), non-energy industrial goods
+    - Annual inflation rate (HICP), services
+  based_on:
+    - https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en
+    - https://data.ecb.europa.eu/data/datasets/HICP/HICP.M.U2.N.000000.4D0.ANR
 content_checked: 2026-11-27
 jumps:
   - { label: Map, href: "#inflation-map-title" }

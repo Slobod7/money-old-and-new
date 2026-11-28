@@ -7,6 +7,10 @@ review_scores in _config.yml, as on the page). Any other page with faq, such as 
 also an FAQPage; faq-fill.html fills in the figures its answers quote, as on the page. Other pages pick their type with schema_type in
 front matter (ProfilePage on About, CollectionPage on Articles); the rest are plain WebPages.
 A page under /data/ has Data in its breadcrumb, and the date it or its data last changed. The Data page itself is Home > Data.
+A data page that shows a data series (not a calculator) also describes it as a Dataset, for Google Dataset Search, from
+dataset_schema in its front matter: name, temporal (ISO 8601, "2007-01/.." while it keeps updating), place, variables
+and based_on (the source series' addresses). The description is the page's. No licence is given: the figures are other
+bodies' statistics, used under their terms, which each page names.
 default.html drops the JSON-LD that jekyll-seo-tag writes, so the two never disagree.
 {%- endcomment -%}
 {%- assign home_url = '/' | absolute_url -%}
@@ -103,6 +107,36 @@ default.html drops the JSON-LD that jekyll-seo-tag writes, so the two never disa
 ]
 {%- endif %}
 }
+{%- if is_data_page and page.dataset_schema %}
+{%- assign ds = page.dataset_schema %},
+{
+"@type": "Dataset",
+"@id": {{ page_url | append: '#dataset' | jsonify }},
+"name": {{ ds.name | jsonify }},
+"description": {{ page.description | jsonify }},
+"url": {{ page_url | jsonify }},
+"inLanguage": {{ language | jsonify }},
+"isAccessibleForFree": true,
+"creator": { "@type": "Person", "@id": {{ person_id | jsonify }}, "name": {{ site.author.name | jsonify }}, "url": {{ about_url | jsonify }} },
+"mainEntityOfPage": { "@id": {{ webpage_id | jsonify }} },
+"isPartOf": { "@id": {{ website_id | jsonify }} }
+{%- if data_modified != "" %},
+"dateModified": {{ data_modified | date_to_xmlschema | jsonify }}
+{%- endif %}
+{%- if ds.temporal %},
+"temporalCoverage": {{ ds.temporal | jsonify }}
+{%- endif %}
+{%- if ds.place %},
+"spatialCoverage": { "@type": "Place", "name": {{ ds.place | jsonify }} }
+{%- endif %}
+{%- if ds.variables %},
+"variableMeasured": {{ ds.variables | jsonify }}
+{%- endif %}
+{%- if ds.based_on %},
+"isBasedOn": {{ ds.based_on | jsonify }}
+{%- endif %}
+}
+{%- endif %}
 {%- if is_article %},
 {
 "@type": "BlogPosting",
