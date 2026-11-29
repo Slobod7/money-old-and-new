@@ -1,11 +1,11 @@
 # Updates the data behind the charts twice a month, and checks the review dates of the facts typed by hand.
 # On the 18th, and when run by hand, it runs scripts/update-oil-data.py (the oil widgets), scripts/update-ecb-data.py
 # (the ECB rates chart), scripts/update-old-new-data.py (the old-vs-new calculator), scripts/update-inflation-data.py
-# (inflation by country) and scripts/update-minimum-wage-data.py (minimum wages in Europe), and commits their files,
-# but only when the data changed.
+# (inflation by country), scripts/update-minimum-wage-data.py (minimum wages in Europe) and
+# scripts/update-price-levels-data.py (price levels in Europe), and commits their files, but only when the data changed.
 # On the 2nd it runs only the first two. By then they can pick up the euro area's flash inflation estimate (Eurostat
 # publishes it at the end of the month or in its first days), any ECB rate change that took effect after the 18th, and
-# two more weeks of Brent prices. The other three sources publish later in the month: run on the 2nd, they would find
+# two more weeks of Brent prices. The other four sources publish later in the month: run on the 2nd, they would find
 # nothing new, and the old-vs-new script could call its data stale days before its sources catch up.
 # If a download fails or looks wrong, that script stops with an error and leaves its files as they were: the other
 # scripts' updates are still committed, the old data stays on the site, and this run shows as failed (GitHub emails
@@ -54,6 +54,10 @@ jobs:
         if: ${{ !cancelled() && github.event.schedule != '30 6 2 * *' }}   # not on the 2nd; runs even if the others failed
         run: python3 scripts/update-minimum-wage-data.py
 
+      - name: Download price levels and rebuild their files
+        if: ${{ !cancelled() && github.event.schedule != '30 6 2 * *' }}   # not on the 2nd; runs even if the others failed
+        run: python3 scripts/update-price-levels-data.py
+
       - name: Commit if the data changed
         id: commit
         if: ${{ !cancelled() }}
@@ -63,6 +67,7 @@ jobs:
           old_new_files="assets/data/old-new.json _data/old_new.json"
           inflation_files="_data/inflation_by_country.json assets/data/inflation-by-country.json"
           wage_files="_data/minimum_wage_europe.json assets/data/minimum-wage-europe.json"
+          price_level_files="_data/price_levels_europe.json assets/data/price-levels-europe.json"
           parts=()
           if ! git diff --quiet -- $oil_files; then
             parts+=("Brent to $(python3 -c 'import json; print(json.load(open("assets/data/oil.json"))["brent_to"])')")
@@ -79,6 +84,9 @@ jobs:
           if ! git diff --quiet -- $wage_files; then
             parts+=("minimum wages to $(python3 -c 'import json; print(json.load(open("_data/minimum_wage_europe.json"))["date"])')")
           fi
+          if ! git diff --quiet -- $price_level_files; then
+            parts+=("price levels for $(python3 -c 'import json; print(json.load(open("_data/price_levels_europe.json"))["year"])')")
+          fi
           if [ ${#parts[@]} -eq 0 ]; then
             echo "No change in the data, so nothing to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -86,7 +94,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add $oil_files $ecb_files $old_new_files $inflation_files $wage_files
+          git add $oil_files $ecb_files $old_new_files $inflation_files $wage_files $price_level_files
           message=$(printf '%s, ' "${parts[@]}")
           git commit -m "Update chart data: ${message%, }"
           git push

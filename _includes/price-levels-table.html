@@ -1,0 +1,71 @@
+{%- comment -%}
+The table of all 37 countries for one measure: the price level index, how far it is from the EU average, and its rank,
+cheapest first, in Europe and in the EU. Then, folded away, every measure for every country in one table.
+  {% include price-levels-table.html %}
+Optional: source_in_method=true omits the source caption when the host page has its own sources section.
+One per page: the map links each country to its row here (#price-levels-table-RO).
+It reads _data/price_levels_europe.json, written by scripts/update-price-levels-data.py. Ranks are competition ranks:
+equal figures share a rank, marked "=", and the next rank skips the shared places. Without JavaScript it shows
+everything households buy. assets/js/price-levels-europe.js, added once below, adds the choice of measure (the same
+choice as the map's: either select changes both), sorts the table by any column and turns each name into a button that
+shows the country on the map. A country with no figure for the measure always sorts last.
+{%- endcomment -%}
+{%- assign pl = site.data.price_levels_europe -%}
+<!--uses:/data/cheapest-countries-in-europe/-->
+<figure class="oil-widget fuel-list pl-list" id="price-levels-table" data-pl-table data-src="{{ '/assets/data/price-levels-europe.json' | relative_url }}" data-year="{{ pl.year }}">
+<div class="oil-controls pl-table-controls" data-controls hidden>
+<div class="oil-field pl-measure"><label for="pl-table-measure">Show prices for</label><select id="pl-table-measure" data-measure>
+{%- for m in pl.measures %}
+<option value="{{ m[0] }}">{{ m[1] }}</option>
+{%- endfor %}
+</select></div>
+<p class="fuel-sort-hint">Select a column heading to sort, or a country to see it on the map.</p>
+</div>
+<div class="table-wrap" role="region" aria-label="Price levels in each country" tabindex="0">
+<table class="data fuel-table pl-table">
+<caption class="visually-hidden">Price levels in {{ pl.year }} for <span data-out="phrase">everything households buy</span>, where the EU average is 100</caption>
+<thead>
+<tr>
+<th scope="col" data-sort="name">Country</th>
+<th scope="col" class="num" data-sort="value">Price level</th>
+<th scope="col" class="num">Against the EU average</th>
+<th scope="col" class="num">Rank in Europe</th>
+<th scope="col" class="num">Rank in the EU</th>
+</tr>
+</thead>
+<tbody>
+{%- for row in pl.rows %}
+<tr id="price-levels-table-{{ row.code }}" data-code="{{ row.code }}">
+<th scope="row"><span data-country-name>{{ row.name }}</span>{% unless row.eu %}<span class="fuel-dagger" aria-hidden="true">†</span><span class="visually-hidden"> (outside the EU)</span>{% endunless %}</th>
+<td class="num" data-cell="value">{{ row.all_text }}{% if row.all_flag != "" %}<sup class="mw-flag">{{ row.all_flag }}</sup>{% endif %}</td>
+<td class="num" data-cell="vs">{{ row.all_vs }}</td>
+<td class="num" data-cell="rank">{{ row.all_rank_text }}</td>
+<td class="num" data-cell="eu-rank">{% if row.eu %}{{ row.all_eu_rank_text }}{% else %}–{% endif %}</td>
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note">In {{ pl.year }}, for <span data-out="phrase">everything households buy</span><span data-order>, cheapest first</span>. The EU average is 100: a country at 80 is 20% cheaper. Ranks count from the cheapest, in Europe and in the EU; equal figures share a rank (=). † Outside the EU.<span data-gap></span></p>
+<details class="oil-data pl-matrix">
+<summary>Every part of the shopping, every country</summary>
+<div class="table-wrap" role="region" aria-label="Price levels for every measure in every country" tabindex="0">
+<table class="data ecb-table pl-matrix-table">
+<thead><tr><th scope="col">Country</th>{% for m in pl.measures %}<th scope="col" class="num">{{ m[1] }}</th>{% endfor %}</tr></thead>
+<tbody>
+{%- for row in pl.rows %}
+<tr><th scope="row">{{ row.name }}{% unless row.eu %}<span class="fuel-dagger" aria-hidden="true">†</span>{% endunless %}</th>{% for m in pl.measures %}<td class="num">{% assign t = row.texts[m[0]] %}{% if t == "" %}–{% else %}{{ t }}{% endif %}</td>{% endfor %}</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note">In {{ pl.year }}, EU average = 100, cheapest overall first. A dash is a figure Eurostat doesn’t publish. † Outside the EU.</p>
+</details>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en">Eurostat, price level indices</a>. Ranks by Money, Old and New. Updated {{ pl.updated | date: "%-d %B %Y" }}.{% unless page.url == "/data/cheapest-countries-in-europe/" %} <a href="{{ '/data/cheapest-countries-in-europe/' | relative_url }}">The map and the comparison</a>.{% endunless %}</figcaption>
+{%- endunless %}
+</figure>
+{%- unless price_levels_script %}
+{%- assign price_levels_script = true %}
+<script src="{{ '/assets/js/price-levels-europe.js' | relative_url }}" defer></script>
+{%- endunless %}

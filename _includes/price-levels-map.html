@@ -1,0 +1,75 @@
+{%- comment -%}
+The price levels map: 37 European countries shaded by Eurostat's price level index for the latest year (EU average =
+100), for everything households buy or for one part of it, with a card beside it for Europe as a whole or for one
+country.
+  {% include price-levels-map.html id="price-levels-map" %}
+Optional: source_in_method=true omits the source caption when the host page has its own sources section.
+One per page. Away from /data/cheapest-countries-in-europe/, each country links to its row on that page, the source
+caption ends with a link to it, and the comment before the figure lets that page find the articles that use the map
+(_includes/data-articles.html).
+Jekyll draws it from _data/price_levels_europe.json (written by scripts/update-price-levels-data.py) and
+_data/europe_map.json (outlines drawn by scripts/build-fuel-map.py --europe), so without JavaScript it shows everything
+households buy, each country links to its row in the table, and the card shows Europe: the cheapest and the most
+expensive, in Europe and in the EU. assets/js/price-levels-europe.js, added once below, adds the choice of what to
+compare, the readout on hover and focus, and the choice of country, using assets/data/price-levels-europe.json.
+The shades are the fuel page's diverging scale: forest below the EU average, a neutral grey around it, clay above.
+{%- endcomment -%}
+{%- assign pm = include.id | default: "price-levels-map" -%}
+{%- assign pl = site.data.price_levels_europe -%}
+{%- assign em = site.data.europe_map -%}
+{%- capture pm_rows %}{% unless page.url == "/data/cheapest-countries-in-europe/" %}{{ '/data/cheapest-countries-in-europe/' | relative_url }}{% endunless %}#price-levels-table-{% endcapture -%}
+<!--uses:/data/cheapest-countries-in-europe/-->
+<figure class="oil-widget fuel-widget pl-map" id="{{ pm }}" data-pl-map data-src="{{ '/assets/data/price-levels-europe.json' | relative_url }}" data-year="{{ pl.year }}">
+<div class="pl-controls" data-controls hidden>
+<div class="oil-field pl-measure"><label for="{{ pm }}-measure">Show prices for</label><select id="{{ pm }}-measure" data-measure>
+{%- for m in pl.measures %}
+<option value="{{ m[0] }}">{{ m[1] }}</option>
+{%- endfor %}
+</select></div>
+</div>
+<p class="oil-summary" data-summary aria-live="polite">{{ pl.summary.all }}</p>
+<div class="fuel-layout">
+<div class="fuel-map" data-map>
+<svg class="fuel-svg" viewBox="0 0 {{ em.width }} {{ em.height }}" role="group" aria-label="Map of {{ pl.total }} European countries, shaded by the price level for everything households buy in {{ pl.year }}, where the EU average is 100. Every figure is in the table of all countries.">
+<path class="fuel-around" d="{{ em.around }}"/>
+{%- for c in em.countries %}
+{%- assign row = pl.rows | where: "code", c.code | first %}
+{%- if row %}{% assign pm_class = "fuel-d" | append: row.all_class %}{% else %}{% assign pm_class = "fuel-none" %}{% endif %}
+<a class="fuel-country" href="{{ pm_rows }}{{ c.code }}" data-code="{{ c.code }}" data-x="{{ c.x }}" data-y="{{ c.y }}"><title>{{ c.name }}: {% if row %}{{ row.all_text }}, {{ row.all_vs }} the EU average{% else %}no figure{% endif %}</title><path class="fuel-shape {{ pm_class }}" d="{{ c.d }}"/>{% if c.dot %}<path class="fuel-dot-ring" d="M{{ c.x }} {{ c.y }}h0.01"/><path class="fuel-dot {{ pm_class }}" d="M{{ c.x }} {{ c.y }}h0.01"/>{% endif %}</a>
+{%- endfor %}
+<path class="fuel-ring" data-ring d=""/>
+</svg>
+<ul class="fuel-legend" data-legend aria-label="What the shades mean, where the EU average is 100">
+{%- for label in pl.legend %}
+<li><span class="fuel-key fuel-d{{ forloop.index0 }}"></span>{{ label }}</li>
+{%- endfor %}
+</ul>
+</div>
+<div class="fuel-card pl-card" data-card>
+<h3 class="fuel-card-name" data-name>{{ pl.europe_card.name }}</h3>
+<p class="fuel-card-price"><strong data-value>{{ pl.europe_card.value }}</strong> <span data-unit>{{ pl.europe_card.unit }}</span></p>
+<dl class="fuel-figures" data-figures>
+{%- for r in pl.europe_card.rows %}
+<div><dt>{{ r[0] }}</dt><dd>{{ r[1] }}{% if r[2] != "" %}<small>{{ r[2] }}</small>{% endif %}</dd></div>
+{%- endfor %}
+</dl>
+<p class="oil-note" data-note>{{ pl.europe_card.note }}</p>
+<div class="oil-field fuel-pick" data-pick hidden>
+<label for="{{ pm }}-country">Show a country</label>
+<select id="{{ pm }}-country" data-country>
+<option value="">Europe as a whole</option>
+{%- for c in pl.countries %}
+<option value="{{ c[0] }}">{{ c[1] }}</option>
+{%- endfor %}
+</select>
+</div>
+</div>
+</div>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en">Eurostat, price level indices</a>, {{ pl.year }}, EU average = 100. Map made with Natural Earth. Updated {{ pl.updated | date: "%-d %B %Y" }}.{% unless page.url == "/data/cheapest-countries-in-europe/" %} <a href="{{ '/data/cheapest-countries-in-europe/' | relative_url }}">Every country and every part of the shopping</a>.{% endunless %}</figcaption>
+{%- endunless %}
+</figure>
+{%- unless price_levels_script %}
+{%- assign price_levels_script = true %}
+<script src="{{ '/assets/js/price-levels-europe.js' | relative_url }}" defer></script>
+{%- endunless %}

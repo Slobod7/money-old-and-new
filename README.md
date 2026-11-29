@@ -831,6 +831,63 @@ node tests/minimum-wage-europe.cjs
 
 The first runs the script's checks on figures it makes itself: reading Eurostat's file, the latest complete half-year and the one still waiting, the five countries without a rate, a stale, wild or skipped figure, an unknown flag, ranks and ties, the map's bands and legend, the sentences, revisions, and that a failed run leaves both files byte for byte as they were. The second checks that what the script worked out for Jekyll (ranks, shades, legend, the sentences above the map and the comparison, the card for the EU, the comparison's rows and history) is what the page's JavaScript works out, then the card in each measure, a country with no rate and one with no figure, the table's orders and the address fragment. Run both after changing either file.
 
+## Cheapest and most expensive countries in Europe
+
+What the same shopping costs in 37 European countries against the EU average, for everything households buy and for twelve parts of it, on a map, side by side for any two countries, and in a table of all of them. It lives at `/data/cheapest-countries-in-europe/` and is built the way the fuel, inflation and minimum wage pages are, from the same parts, on a wider map.
+
+The page is three includes. Each can go in an article on its own:
+
+```liquid
+{% include price-levels-map.html %}
+{% include price-levels-compare.html %}
+{% include price-levels-table.html %}
+```
+
+- **The map** (`_includes/price-levels-map.html`) shades each country by Eurostat's price level index (EU average = 100), with a select of what to compare: everything households buy, goods, services, or one of ten parts (food and soft drinks, alcoholic drinks, tobacco, clothes and shoes, housing and energy, household energy, transport, phones and internet, recreation and culture, restaurants and hotels). The card beside it shows Europe (the cheapest and the most expensive, in Europe and in the EU) or the country chosen: its index, how far it is from the EU average, its rank in Europe and in the EU, its level twenty years before, and its cheapest and dearest part. It uses the fuel page's diverging scale in fixed bands (under 70, 70 to 90, 90 to 110, 110 to 130, 130 or more), the same for every measure, so that one part can be set against another. One per page.
+- **The comparison** (`_includes/price-levels-compare.html`) sets two countries side by side: one sentence for the measure chosen ("what costs €100 in Germany costs about €60 in Romania"), every measure in a table, and every year since 1995 of the whole. Jekyll draws Romania against Germany (`DEFAULT_PAIR` in the script). One per page.
+- **The table** (`_includes/price-levels-table.html`) lists every country, cheapest first, with its index, its distance from the EU average and its rank in Europe and in the EU, for the measure chosen (either select changes both). Below it, folded away, every measure for every country in one table. One per page: the map links each country to its row (`#price-levels-table-RO`).
+
+Away from the price levels page each carries its own source line, ending with a link to the page. On the page itself `source_in_method=true` leaves the source line to the page's sources.
+
+Jekyll draws all three from `_data/price_levels_europe.json`, so the page reads the same without JavaScript: the map, the card for Europe, the comparison for Romania and Germany, the table for everything households buy, and every measure in the folded table. `assets/js/price-levels-europe.js`, loaded only by pages with one of the includes, adds the choice of measure, a readout on the map on hover and focus, the choice of country (on the map, in the card or in the table), the comparison's two countries, and a table that sorts. It reads `assets/data/price-levels-europe.json` from this site alone. If that file is for another year than the page was built from, the script leaves the page as built. The view goes into the address as a fragment (`#country=RO&with=DE&prices=food`), so it can be shared.
+
+The page's common questions quote the cheapest and the dearest country and the year from the data: each `[pl_name]` in an answer is filled in by `_includes/faq-fill.html` from `faq` in the data file, on the page and in its FAQPage markup alike.
+
+### Where the data comes from
+
+Eurostat's [prc_ppp_ind_1](https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en), indicator `PLI_EU27_2020`, yearly, in the COICOP 2018 classification Eurostat brought in in December 2025.
+
+- **"Everything" is household final consumption expenditure** (`E011`), the measure Eurostat's own comparisons of consumer prices use, from 1995. It is not actual individual consumption (`A01`), which adds what governments provide, such as health and schooling, and ranks the cheap end differently.
+- **The parts start in 2022**, so only the whole has years. "Goods" and "Services" are `P0101` and `P0201`; the ten parts are `A` codes, listed with their page names in `MEASURES` at the top of the script.
+- **The United Kingdom has only the whole.** Eurostat's comparison covered it until 2020; since then Eurostat shows the OECD's figures for it, for reference, and none for the parts. The page says "No figure" for it in each part.
+- **Ranks are rough.** Eurostat's notes say price levels are not meant to establish a strict ranking; the page says so in its sources and its questions.
+- Kosovo takes part in Eurostat's surveys but has no published figure. The United States and Japan are in the dataset for reference; the page leaves them out.
+
+Eurostat publishes a first estimate of each year in June and recalculates the three years before in December ([its notes](https://ec.europa.eu/eurostat/cache/metadata/en/prc_ppp_esms.htm), read 29 November 2026). Eurostat allows reuse with the source named.
+
+**The euro** (`EURO_SINCE` in the script) is typed by hand: the year each country's prices were first in euros, which decides whether the card adds a note that the exchange rate moves the figure. Bulgaria is in it from 2026, so its note goes once Eurostat's figures for 2026 arrive.
+
+### How it stays up to date
+
+`scripts/update-price-levels-data.py` downloads the thirteen measures for the 37 countries and the EU and writes `_data/price_levels_europe.json` (about 34 KB) and `assets/data/price-levels-europe.json` (about 14 KB). It reuses the oil script's download and file helpers and keeps its rules. It checks the dataset's layout, every flag (one it doesn't know stops it), that the EU is 100 in every measure, plausible figures, no move in a year below 0.7 times or above 1.45 times, no year skipped, at least 30 countries in every part, every country in the whole, and a latest year that isn't stale (from September, last year's figures must be in). If anything fails it stops with an error and leaves both files as they were. If nothing changed it rewrites nothing. A newer year that only some countries have is named in the data, not shown, and each run records what Eurostat revised.
+
+The monthly workflow (**Actions → Update oil data**, on the 18th) runs it after the minimum wage script, so the page normally moves in late June or July and in December. To update by hand from this folder:
+
+```bash
+python3 scripts/update-price-levels-data.py
+```
+
+The map's outlines are `_data/europe_map.json`, drawn once by `python3 scripts/build-fuel-map.py --europe path/to/countries.geojson` from Natural Earth's 1:50m countries. The script's plain run still draws the EU-only `_data/fuel_map.json`, unchanged.
+
+### Check the sums
+
+```bash
+python3 -m unittest tests/test_price_levels_updater.py
+node tests/price-levels-europe.cjs
+```
+
+The first runs the script's checks on figures it makes itself: reading Eurostat's file, the latest complete year and one still waiting, a part with a country missing, stale, wild, implausible or skipped figures, an EU that isn't 100, ranks and ties, the shades, the sentences, the flags, revisions, and that a failed run leaves both files byte for byte as they were. The second checks that what the script worked out for Jekyll is what the page's JavaScript works out, then the cards, a country with no figure, ties, the table's orders and the address fragment.
+
 ## Add a data page
 
 1. Put the page in `data/`, with `permalink: /data/your-page/` in its front matter. The nav and the breadcrumb pick it up from the address.
@@ -890,14 +947,17 @@ The file keeps to a simple form, described at its top, so the script can read it
 | `_includes/fuel-map.html`, `assets/js/fuel-prices.js` | The fuel prices map and the fuel page's comparison and table (see "Fuel prices map"). The script is loaded only by pages with the map |
 | `_data/fuel_prices.json`, `assets/data/fuel.json` | The fuel page's data, written by `scripts/update-fuel-data.py`. Don't edit by hand |
 | `_data/fuel_map.json` | The map's outlines, written once by `scripts/build-fuel-map.py` and shared by the fuel map and the inflation map. Don't edit by hand |
+| `_data/europe_map.json` | The wider map's outlines (the EU and ten other European countries), written once by `scripts/build-fuel-map.py --europe` for the price levels map. Don't edit by hand |
 | `_includes/inflation-map.html`, `_includes/inflation-country-chart.html`, `_includes/inflation-ranking.html`, `assets/js/inflation-by-country.js` | The inflation map, the comparison chart and the table of all countries (see "Inflation by country"). The script is loaded only by pages with one of them; both read fine without it |
 | `_data/inflation_by_country.json`, `assets/data/inflation-by-country.json` | The inflation page's data, written by `scripts/update-inflation-data.py`. Don't edit by hand |
 | `_includes/minimum-wage-map.html`, `_includes/minimum-wage-compare.html`, `_includes/minimum-wage-table.html`, `assets/js/minimum-wage-europe.js` | The minimum wage map, the two-country comparison and the table of all countries (see "Minimum wages in Europe"). The script is loaded only by pages with one of them; all three read fine without it |
 | `_data/minimum_wage_europe.json`, `assets/data/minimum-wage-europe.json` | The minimum wage page's data, written by `scripts/update-minimum-wage-data.py`. Don't edit by hand |
 | `_data/minimum_wage_national.yml` | Ireland's and Spain's legal rates, typed by hand from the laws. Check by its `review_by` date, which the review-date check reads |
+| `_includes/price-levels-map.html`, `_includes/price-levels-compare.html`, `_includes/price-levels-table.html`, `assets/js/price-levels-europe.js` | The price levels map, the two-country comparison and the table of all countries (see "Cheapest and most expensive countries in Europe"). The script is loaded only by pages with one of them; all three read fine without it |
+| `_data/price_levels_europe.json`, `assets/data/price-levels-europe.json` | The price levels page's data, written by `scripts/update-price-levels-data.py`. Don't edit by hand |
 | `_data/review_dates.yml` | The facts typed by hand that go out of date, each with the date to check it by (see "Review dates") |
 | `scripts/`, `tests/` | The data update scripts, the review-date check and the tests. Not published |
-| `.github/workflows/` | The update of the oil and ECB data on the 2nd and the 18th of each month and of the old-vs-new, inflation-by-country and minimum wage data on the 18th, with the review-date check; the twice-weekly update of the fuel prices; the Sunday rebuild that publishes scheduled posts; and the IndexNow send every three hours (see "Bing and the other search engines") |
+| `.github/workflows/` | The update of the oil and ECB data on the 2nd and the 18th of each month and of the old-vs-new, inflation-by-country, minimum wage and price level data on the 18th, with the review-date check; the twice-weekly update of the fuel prices; the Sunday rebuild that publishes scheduled posts; and the IndexNow send every three hours (see "Bing and the other search engines") |
 | `a11f69604f3e48681b6dded293950c9d.txt` | The IndexNow key file. Don't rename, edit or delete it |
 | `assets/fonts/` | Archivo and Besley, hosted here so visitors' browsers never contact Google |
 | `assets/brand/` | The approved identity: `wordmark.svg`, `gateway.svg` and `favicon.svg`. Don't edit these by hand |

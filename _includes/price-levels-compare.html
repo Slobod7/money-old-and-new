@@ -1,0 +1,62 @@
+{%- comment -%}
+Two countries' price levels side by side: one sentence for the measure chosen on the map, a table of every measure
+for both, and every year since 1995 of the whole.
+  {% include price-levels-compare.html %}
+Optional: source_in_method=true omits the source caption when the host page has its own sources section.
+One per page. Jekyll draws it for the pair the update script names (DEFAULT_PAIR: Romania and Germany), from
+_data/price_levels_europe.json, which holds the rows ready to print. assets/js/price-levels-europe.js shows the
+selects and redraws it for any two countries, using assets/data/price-levels-europe.json. The difference is always
+the first country's index against the second's, which is how their prices compare at market exchange rates.
+{%- endcomment -%}
+{%- assign pl = site.data.price_levels_europe -%}
+{%- assign pc = pl.compare -%}
+<!--uses:/data/cheapest-countries-in-europe/-->
+<figure class="oil-widget pl-compare" id="price-levels-compare" data-pl-compare data-src="{{ '/assets/data/price-levels-europe.json' | relative_url }}" data-year="{{ pl.year }}">
+<div class="fuel-compare-form" data-controls hidden>
+<div class="oil-field"><label for="pl-a">Country</label><select id="pl-a" data-a>
+{%- for c in pl.countries %}
+<option value="{{ c[0] }}"{% if c[0] == pc.a %} selected{% endif %}>{{ c[1] }}</option>
+{%- endfor %}
+</select></div>
+<div class="oil-field"><label for="pl-b">Compared with</label><select id="pl-b" data-b>
+{%- for c in pl.countries %}
+<option value="{{ c[0] }}"{% if c[0] == pc.b %} selected{% endif %}>{{ c[1] }}</option>
+{%- endfor %}
+</select></div>
+</div>
+<p class="fuel-verdict" data-out="verdict" aria-live="polite">{{ pc.sentence }}</p>
+<div class="table-wrap">
+<table class="data fuel-compare-table pl-compare-table">
+<caption class="visually-hidden">Price levels in {{ pl.year }}, two countries, where the EU average is 100</caption>
+<thead><tr><th scope="col">Prices for</th><th scope="col" class="num" data-out="head-a">{{ pc.a_name }}</th><th scope="col" class="num" data-out="head-b">{{ pc.b_name }}</th><th scope="col" class="num">Difference</th></tr></thead>
+<tbody data-compare-rows>
+{%- for r in pc.rows %}
+<tr{% if forloop.first %} class="is-marked"{% endif %}><th scope="row">{{ r[0] }}</th><td class="num">{{ r[1] }}</td><td class="num">{{ r[2] }}</td><td class="num">{{ r[3] }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note">In {{ pl.year }}, where the EU average is 100. The difference is the first country’s prices against the second’s, at market exchange rates.</p>
+<p class="fuel-nojs" data-nojs>Choosing two other countries needs JavaScript. Every country’s figures are in the table below.</p>
+<details class="oil-data">
+<summary>Every year since {{ pl.first_year }} for these two</summary>
+<div class="table-wrap" role="region" aria-label="Price levels for everything households buy by year, two countries" tabindex="0">
+<table class="data ecb-table pl-history">
+<thead><tr><th scope="col">Year</th><th scope="col" class="num" data-out="head-a">{{ pc.a_name }}</th><th scope="col" class="num" data-out="head-b">{{ pc.b_name }}</th></tr></thead>
+<tbody data-history data-for="{{ pc.a }}|{{ pc.b }}">
+{%- for r in pc.history %}
+<tr><th scope="row">{{ r[0] }}</th><td class="num">{{ r[1] }}</td><td class="num">{{ r[2] }}</td></tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note">For everything households buy. Each year is against that year’s EU average, so a figure that rises means prices there rose faster than the EU’s, or its currency gained. A dash is a year with no figure.</p>
+</details>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Source: <a href="https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en">Eurostat, price level indices</a>. Updated {{ pl.updated | date: "%-d %B %Y" }}.{% unless page.url == "/data/cheapest-countries-in-europe/" %} <a href="{{ '/data/cheapest-countries-in-europe/' | relative_url }}">The map and every country</a>.{% endunless %}</figcaption>
+{%- endunless %}
+</figure>
+{%- unless price_levels_script %}
+{%- assign price_levels_script = true %}
+<script src="{{ '/assets/js/price-levels-europe.js' | relative_url }}" defer></script>
+{%- endunless %}

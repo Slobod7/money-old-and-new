@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Draw the outline map on the fuel prices page (_includes/fuel-map.html), once. The inflation map
-(_includes/inflation-map.html) uses the same outlines.
+"""Draw the outline map on the fuel prices page (_includes/fuel-map.html), once. The inflation and minimum wage maps
+use the same outlines. With --europe it draws the wider map on the price levels page (_includes/price-levels-map.html)
+instead: the EU and the ten other European countries Eurostat compares prices for.
 
 Reads Natural Earth's 1:50m countries (public domain, naturalearthdata.com), as GeoJSON:
   https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson
 
 Writes:
-  _data/fuel_map.json   one SVG path for each EU country, one for the land around them, and the size of the drawing
+  _data/fuel_map.json     one SVG path for each EU country, one for the land around them, and the size of the drawing
+  _data/europe_map.json   with --europe: the same for the EU, Iceland, Norway, Switzerland, the United Kingdom,
+                          Albania, Bosnia and Herzegovina, Montenegro, North Macedonia, Serbia and Türkiye
 
 Run it from the repository root, with the downloaded file:   python3 scripts/build-fuel-map.py path/to/countries.geojson
+                                                    or:   python3 scripts/build-fuel-map.py --europe path/to/countries.geojson
 Standard library only. Borders don't change with the weekly prices, so nothing runs this on a schedule: run it again
 only to redraw the map (a new member state, a different crop). It prints how many points it kept.
 
@@ -16,7 +20,10 @@ The map is a Lambert azimuthal equal-area projection centred on 52°N 10°E, the
 on a 1,000-unit-wide drawing. Each outline is thinned to what shows at the size the page draws it, and written as
 whole-number steps from point to point, which keeps the page light. Far-off territories (the Canaries, the Azores,
 Madeira, the overseas departments) are left out, as are islands too small to see; the price figures are national
-averages either way. The whole island of Cyprus takes Cyprus's colour, as on the Commission's maps.
+averages either way. The whole island of Cyprus takes Cyprus's colour, as on the Commission's maps. The wider map
+keeps the same projection and drawing width, so its countries come out smaller; it reaches west to Iceland and east to
+the end of Türkiye, and leaves out Svalbard. Kosovo, which Eurostat's price comparison doesn't cover, is drawn as part of
+the land around, like Ukraine or Moldova.
 """
 
 import json
@@ -26,6 +33,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_JSON = os.path.join(ROOT, '_data', 'fuel_map.json')
+OUT_EUROPE = os.path.join(ROOT, '_data', 'europe_map.json')
 
 EU = {
     'AT': 'Austria', 'BE': 'Belgium', 'BG': 'Bulgaria', 'HR': 'Croatia', 'CY': 'Cyprus', 'CZ': 'Czechia',
@@ -38,9 +46,17 @@ ADM0 = {'AUT': 'AT', 'BEL': 'BE', 'BGR': 'BG', 'HRV': 'HR', 'CYP': 'CY', 'CYN': 
         'FIN': 'FI', 'ALD': 'FI', 'FRA': 'FR', 'DEU': 'DE', 'GRC': 'GR', 'HUN': 'HU', 'IRL': 'IE', 'ITA': 'IT', 'LVA': 'LV',
         'LTU': 'LT', 'LUX': 'LU', 'MLT': 'MT', 'NLD': 'NL', 'POL': 'PL', 'PRT': 'PT', 'ROU': 'RO', 'SVK': 'SK', 'SVN': 'SI',
         'ESP': 'ES', 'SWE': 'SE'}
+# The wider map's other countries: the ones outside the EU that Eurostat's price level comparison covers
+OTHERS = {
+    'IS': 'Iceland', 'NO': 'Norway', 'CH': 'Switzerland', 'GB': 'United Kingdom', 'AL': 'Albania',
+    'BA': 'Bosnia and Herzegovina', 'ME': 'Montenegro', 'MK': 'North Macedonia', 'RS': 'Serbia', 'TR': 'Türkiye',
+}
+OTHERS_ADM0 = {'ISL': 'IS', 'NOR': 'NO', 'CHE': 'CH', 'GBR': 'GB', 'ALB': 'AL', 'BIH': 'BA', 'MNE': 'ME', 'MKD': 'MK',
+               'SRB': 'RS', 'TUR': 'TR'}
 
 LAT0, LON0 = 52.0, 10.0          # the projection's centre
 WINDOW = (-11.5, 34.0, 35.5, 71.5)  # lon west, lat south, lon east, lat north: a polygon centred outside it is far-off territory
+WINDOW_EUROPE = (-25.0, 34.0, 45.0, 71.5)   # the same for the wider map: Iceland in, the Azores and Svalbard out
 WIDTH = 1000                     # the drawing's width in its own units; the page scales it to fit
 PAD = 14                         # empty units around the EU's outline
 MIN_AREA = 9.0                   # square units: smaller islands are dropped (Malta's are always kept)
@@ -140,11 +156,14 @@ def path(rings):
     return ''.join(parts)
 
 
-def build(features):
+def build(features, europe=False):
+    names = dict(EU, **OTHERS) if europe else EU
+    adm0 = dict(ADM0, **OTHERS_ADM0) if europe else ADM0
+    window = WINDOW_EUROPE if europe else WINDOW
     # Every polygon's outer ring, in kilometres, with the country it belongs to (None: the land around the EU)
     shapes = []
     for f in features:
-        code = ADM0.get(f['properties']['ADM0_A3'])
+        code = adm0.get(f['properties']['ADM0_A3'])
         geom = f['geometry']
         polys = geom['coordinates'] if geom['type'] == 'MultiPolygon' else [geom['coordinates']]
         for poly in polys:
@@ -153,11 +172,11 @@ def build(features):
             if max(lons) < -40 or min(lons) > 75 or max(lats) < 20:
                 continue   # the far side of the world, where the projection has nothing useful to say
             mid_lon, mid_lat = (min(lons) + max(lons)) / 2, (min(lats) + max(lats)) / 2
-            if code and not (WINDOW[0] <= mid_lon <= WINDOW[2] and WINDOW[1] <= mid_lat <= WINDOW[3]):
+            if code and not (window[0] <= mid_lon <= window[2] and window[1] <= mid_lat <= window[3]):
                 continue   # a member state's far-off territory: the Canaries, the Azores, Madeira, the overseas departments
             shapes.append((code, [project(lon, lat) for lon, lat in ring]))
 
-    missing = sorted(set(EU) - {c for c, _ in shapes})
+    missing = sorted(set(names) - {c for c, _ in shapes})
     if missing:
         raise SystemExit('No outline found for: ' + ', '.join(missing))
 
@@ -181,12 +200,12 @@ def build(features):
             countries.setdefault(code, []).append(ring)
 
     rows = []
-    for code in sorted(EU, key=EU.get):
+    for code in sorted(names, key=names.get):
         rings = sorted(countries[code], key=area, reverse=True)
         cx, cy = centroid(rings[0])
         thinned = [thin_ring(r, TOLERANCE['eu']) for r in rings]
         points += sum(len(r) for r in thinned)
-        row = {'code': code, 'name': EU[code], 'x': round(cx, 1), 'y': round(cy, 1), 'd': path(thinned)}
+        row = {'code': code, 'name': names[code], 'x': round(cx, 1), 'y': round(cy, 1), 'd': path(thinned)}
         if code in DOTS:
             row['dot'] = True
         rows.append(row)
@@ -212,16 +231,19 @@ def dumps(data):
 
 
 def main(argv):
-    if len(argv) != 2:
+    europe = '--europe' in argv[1:]
+    args = [a for a in argv[1:] if a != '--europe']
+    if len(args) != 1:
         print(__doc__, file=sys.stderr)
         return 2
-    with open(argv[1], encoding='utf-8') as f:
+    with open(args[0], encoding='utf-8') as f:
         features = json.load(f)['features']
-    data, points, points_around = build(features)
-    with open(OUT_JSON, 'w', encoding='utf-8') as f:
+    data, points, points_around = build(features, europe)
+    out = OUT_EUROPE if europe else OUT_JSON
+    with open(out, 'w', encoding='utf-8') as f:
         f.write(dumps(data))
     print('Wrote {} ({:,} bytes): {} x {} units, {:,} points for {} countries and {:,} for the land around them.'.format(
-        os.path.relpath(OUT_JSON, ROOT), os.path.getsize(OUT_JSON), data['width'], data['height'], points, len(data['countries']), points_around))
+        os.path.relpath(out, ROOT), os.path.getsize(out), data['width'], data['height'], points, len(data['countries']), points_around))
     return 0
 
 
