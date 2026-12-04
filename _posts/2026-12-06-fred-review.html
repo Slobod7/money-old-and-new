@@ -6,6 +6,7 @@ dek: "FRED puts euro area inflation, the ECB’s rate and Brent on one chart in 
 read_time: 11
 topic: Reviewed
 date: 2026-12-06 09:00:00 +0200
+image: /assets/img/guides/fred-review/cover.png
 cover: fred-review
 review:
   verdict: Use it
@@ -50,33 +51,20 @@ faq:
     answer: "Add the Brent spot price (DCOILBRENTEU) and the dollar–euro rate (DEXUSEU) to one line and type a/b in the formula box. FRED’s exchange rate is the Fed’s New York noon rate and updates once a week, so the latest days are often missing, and it differs slightly from the ECB’s reference rate."
 ---
 {%- comment -%}
-DRAFT on branch fred-review, local only, nothing pushed. Written 4 December 2026 for Sunday 6 December. Dated 2026-12-06 09:00 +0200; with future: false it stays off the site until a build after that time (the Sunday rebuild runs 08:15 UTC).
+READY on branch fred-review, local only, nothing pushed. Prepared 4 December 2026 on the author's "Yes, get it ready". The marked draft is drafts-backup/fred-review.marked-2026-12-04.html in the project folder.
 (No blank lines inside this comment: Jekyll's excerpt would cut it in half and warn.)
-Before it goes out:
-1. The paragraphs with a dashed line on the left (class draft-voice) are opinions drafted in your voice. Read them once and rewrite anything that isn't what you think. Then remove the class and the <style> block below.
-2. Also drafted opinions, without the dashed line: "The short version", the "My mark" column of the table, and the verdict line in the front matter.
-3. Your ten-day log came back empty, so nothing here claims you did the tasks. The table reports what FRED showed on 4 December, checked against Eurostat and the ECB. No line says "I tried", "on my phone" or "what annoyed me". If you did use it, one line of your own in "What works" or "What doesn't" would make it stronger, e.g. the phone, or the first time you found the units setting.
-4. Filled from what you've already told me, so check: "My euro savings account pays around 1%" and "I moved some money into a term deposit at 2.5% in September, for a better rate" (your 26 November answers; currency not given, so the text doesn't say it). "This site already uses it" is true: the Brent history page takes US CPI from FRED.
-5. Figures to recheck on the morning: FRED's euro area page (still October? next update 17 December?), ECBDFR 2.50%, and DEXUSEU, which updates on Mondays (next 7 December, after publication). ECB MIR October figures (0.32%, 2.47%) are provisional.
-6. "Use it" shows as 3 out of 3. Change the verdict (e.g. "Try it", 2 out of 3) if that's too generous.
-7. review type is WebApplication, so the markup names the St. Louis Fed as author. Google accepts it for review snippets; check in the Rich Results Test after publishing.
-8. No share image yet (image: is missing). The drawn cover is _includes/covers/fred-review.svg.
-9. The title and address (/articles/fred-review/) are provisional. No search volumes were checked. Ahrefs seeds if you want them: fred, fred data, fred economic data.
-10. To publish: remove the marks, this comment and the <style> block, then merge fred-review into main and push, on your word.
+1. Written without your answers, so read once: the nine opinion passages that had the dashed line (the "whole review in miniature" opening and verdict; "Europe's sources are each good at their own data"; "When FRED lets you down"; "By the time FRED has a number"; "That isn't carelessness"; "The setting I'd fix first"; "For a single European number, don't"; the savings paragraph; all three paragraphs of "Where I land"), plus "The short version", the "My mark" column and the verdict.
+2. Personal facts, from your 26 November answers: the euro savings account pays around 1%; you moved some money into a term deposit at 2.5% in September, for a better rate. Your ten-day log came back empty, so nothing says you did the tasks yourself.
+3. On the morning: FRED's euro area page should still show October, next update 17 December; ECBDFR 2.50%. If either has changed, the opening and the release-day row need a line.
+4. To publish: delete this comment, merge fred-review into main and push. future: false keeps the article off the site until a build after 09:00 on 6 December. The Sunday rebuild starts at 08:15 UTC (10:15 in Bucharest) and has run hours late before, so check it's live or run the workflow by hand.
 {%- endcomment -%}
-<style>
-.draft-voice { margin: 0 0 1.15em; padding-left: 16px; border-left: 2px dashed var(--accent, #8A2022); }
-.draft-voice > :last-child { margin-bottom: 0; }
-</style>
 
 <p>At 11:00 on Tuesday 1 December, Eurostat <a href="https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01122026-ap">published its first estimate</a> of euro area inflation for November: 3.7%, down from 4.0% in October. On Friday, three days later, <a href="https://fred.stlouisfed.org/series/CP0000EZCCM086NEST">FRED</a> still showed October. Its page gives the next update as 17 December, the day the ECB <a href="https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html">decides on rates</a>.</p>
 
 <p>FRED is the free economic database of the Federal Reserve Bank of St. Louis, one of the 12 regional banks that make up America’s central bank. It started on 18 April 1991 as a dial-up bulletin board with <a href="https://www.stlouisfed.org/open-vault/2021/april/fred-database-marks-30th-anniversary">30 data series</a>. It now has more than 800,000, from more than 100 sources, and plenty of them are European: Eurostat’s inflation figures for all 27 EU countries, the ECB’s interest rates, OECD bond yields. This site already uses it. The US inflation figures behind the <a href="{{ '/data/brent-oil-price-history/' | relative_url }}">Brent price history</a> come from FRED.</p>
 
-<div class="draft-voice">
 <p>That opening is the whole review in miniature. FRED is the quickest way I know to put European figures side by side, over decades, and check them against the source. On the day a figure comes out, it isn’t there.</p>
 <p>My verdict is <strong>use it, for the past</strong>. Use it to chart history and to compare. Don’t use it for the news, because it’s always a release behind. And don’t use it to judge your savings, because the rate that matters to you isn’t in it.</p>
-</div>
 
 <section id="short" class="short-version" aria-labelledby="short-title">
 <h2 id="short-title">The short version</h2>
@@ -121,15 +109,11 @@ Before it goes out:
 
 <h2 id="works">What works</h2>
 <h3>One place, one set of controls</h3>
-<div class="draft-voice">
 <p>Europe’s sources are each good at their own data. Eurostat has prices, the ECB has rates, and the oil price comes from somewhere else again. FRED puts them on one chart with the same few controls: change the units, change the frequency, type a formula. Romania against the euro area against the ECB’s rate, with Brent on a second axis, is a few minutes’ work, and you can send the link to anyone.</p>
-</div>
 
 <h3>The numbers are the source’s numbers</h3>
 <p>In every check for this review, FRED’s figures matched the source. Its euro area index for October is 104.80, the same as <a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table">Eurostat’s</a>. Its German ten-year yield for October is 3.416%, the same as the <a href="https://data.ecb.europa.eu/data/datasets/IRS/IRS.M.DE.L.L40.CI.0000.EUR.N.Z">ECB’s</a>. Its deposit rate is the ECB’s 2.50%.</p>
-<div class="draft-voice">
 <p>When FRED lets you down, it’s by being late, not by being wrong.</p>
-</div>
 
 <h3>It remembers</h3>
 <p>Figures get revised. ALFRED keeps each version of a series with the date it appeared, so you can see what a chart showed on the day someone made a claim with it. It’s also how the next section came to light.</p>
@@ -138,9 +122,7 @@ Before it goes out:
 <h3>It’s always a release behind</h3>
 <p>Eurostat publishes inflation twice. A first estimate, the flash, comes out at the very start of the following month, for the euro area and each of its members. The full figures, with every EU country and more detail, follow about two weeks later. FRED takes only the second.</p>
 <p>In a normal month it’s quick about it. For every month’s figures from March to October this year, FRED updated on the day Eurostat published them. On 18 November it had October’s figures up at 14:51 Central European Time, under four hours after Eurostat. But the flash is the figure markets and the ECB react to. In December, FRED will get November’s inflation on the day of the ECB’s decision.</p>
-<div class="draft-voice">
 <p>By the time FRED has a number, the news has moved on. That’s fine for history, and useless for following the ECB.</p>
-</div>
 
 <h3>When the source changes, it waits</h3>
 <p>This year Eurostat rebuilt its consumer price index. From <a href="https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-25022026-ap">January’s figures</a>, it sorts spending under a new classification, in line with the UN’s 2018 version, and measures prices against a new base year, 2025 = 100. FRED’s archive shows what happened next.</p>
@@ -159,31 +141,23 @@ Before it goes out:
 </div>
 <p class="source">Eurostat’s full monthly releases, and the flash for November, against the dates new figures appeared in FRED’s archive, <a href="https://alfred.stlouisfed.org/series?seid=CP0000EZCCM086NEST">ALFRED</a>, for the euro area series. Romania’s series and core inflation were also stuck at December 2025 until 16 April.</p>
 <p>For seven weeks, anyone looking up euro area inflation on FRED would have found December 2025 as the latest month, while Eurostat had published January and then February. Then all three months arrived at once, on the new base, so every index level in the history changed too.</p>
-<div class="draft-voice">
 <p>That isn’t carelessness. FRED checks each new version before it shows it, and a new classification is exactly the kind of change that needs checking. But it’s the risk of relying on a copy: when the original changes shape, the copy waits.</p>
-</div>
 <p>There’s a smaller sign of the same thing. Bulgaria joined the euro on 1 January, and FRED’s figures include it: October’s 104.80 matches Eurostat’s 21-member euro area, not the 104.78 for the old 20. But the series title still lists the members only up to “EA20-2023”.</p>
 
 <h3>The search doesn’t speak European</h3>
 <p>Type “Romania inflation” into <a href="https://fred.stlouisfed.org/searchresults/?st=romania%20inflation">FRED’s search</a> and you get two series: the World Bank’s yearly figure, which ends in 2025, and a yearly index that stops in 2014. Romania’s monthly figures from Eurostat aren’t there at all. “Euro area inflation” puts the World Bank first again, then an <a href="https://fred.stlouisfed.org/series/CPHPTT01EZM659N">OECD monthly series</a> last updated in March 2023, which ends at 8.7%. Someone new could quote that as today’s rate.</p>
 <p>The right series are there, under names like “Harmonized Index of Consumer Prices: Total for Romania”. Search for “harmonized index of consumer prices Romania” and it comes up first. You need to know that’s what to type.</p>
-<div class="draft-voice">
 <p>The setting I’d fix first is the opening view. Every one of those Eurostat series opens as an index level, not as an inflation rate. The switch is under “Edit Graph”, then “Units”: “Percent Change from Year Ago”. Once you know, it takes ten seconds. Until then, the number on screen is one nobody quotes.</p>
-</div>
 
 <h2 id="objection">The strongest objection: why not go to the source?</h2>
 <p>Everything European in this review comes from Eurostat or the ECB, and both publish it first, for free. On 4 December the <a href="https://data.ecb.europa.eu/data/datasets/HICP/HICP.M.U2.N.000000.4D0.ANR">ECB Data Portal</a> already had November’s estimate. It has Romania, at 7.0% in October, and it has the household deposit rates FRED lacks. So why use an American copy?</p>
-<div class="draft-voice">
 <p>For a single European number, don’t. Quote the source. Where FRED earns its place is the mix: US and European figures under the same controls, oil beside prices, a formula box, and the archive. The ECB’s own monthly series for Brent in euros <a href="https://data.ecb.europa.eu/data/datasets/FM/FM.M.GB.EUR.4F.CY.EUCRBRDT.HSTA">stopped in April 2024</a>, so for that chart FRED is the easier route anyway. I’d draw the chart in FRED and take the number from the source.</p>
-</div>
 
 <h2 id="your-money">Through your wallet</h2>
 <p>FRED will happily chart the <a href="https://fred.stlouisfed.org/series/ECBDFR">ECB’s deposit rate</a>, 2.50%. That’s what banks earn on money they leave at the central bank overnight. It isn’t what they pay you.</p>
 <p>The ECB publishes that too, and FRED doesn’t carry it. In October, euro area banks paid households an average of <a href="https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.U2.B.L21.A.R.A.2250.EUR.N">0.32%</a> on overnight deposits, the kind you can take out any day, and <a href="https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.U2.B.L22.F.R.A.2250.EUR.N">2.47%</a> on new deposits fixed for up to a year. Both figures are provisional. Inflation that month was 4.0%.</p>
 <p>At those rates, €10,000 left in an overnight account for a year earns €32 while prices rise by 4.0%. At the end it buys about €354 less than it did at the start.</p>
-<div class="draft-voice">
 <p>My euro savings account pays around 1%. That’s about three times the average, and still three points short of inflation. In September I moved some money into a term deposit at 2.5%, for a better rate. None of these rates is on FRED.</p>
-</div>
 <p>The <a href="{{ '/data/savings-and-mortgage-rates/' | relative_url }}">savings and mortgage rates page</a> has them for each euro area country, month by month since 2003, against the ECB’s rate and inflation.</p>
 
 <h2 id="how">How to use it</h2>
@@ -198,11 +172,9 @@ Before it goes out:
 <p>If you publish a FRED chart, its <a href="https://fred.stlouisfed.org/legal/terms/">terms</a> allow one in a personal blog, with the source cited and FRED’s logo left on. Series that carry a copyright notice, such as the OECD’s and the ECB’s, need the owner’s permission for anything beyond personal use.</p>
 
 <h2 id="where-i-land">Where I land</h2>
-<div class="draft-voice">
 <p>Use it. For looking back, FRED is the best free tool I know of for European data, and it happens to be run by a central bank in Missouri. It’s accurate, it keeps every version, and it puts side by side figures that Europe publishes in separate places.</p>
 <p>Just know what it is: a careful copy, a release behind the original. On the day a figure comes out, go to Eurostat. When you want to know what your money earns, go to the ECB. And when FRED and the source disagree, believe the source.</p>
 <p>What would change my mind? If FRED started carrying Eurostat’s flash estimates, or the ECB’s household rates, it would be the only tool a European reader needs. If another change at Eurostat left it months behind again, I’d stop recommending it for anything recent.</p>
-</div>
 
 <p>Next, in Argued: what the ECB should do on 17 December.</p>
 
