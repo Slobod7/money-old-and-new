@@ -1,0 +1,14 @@
+<svg class="art" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<!-- A long line of past figures (forest) that stops short, a dotted gap, and the newest figure in the accent waiting on the far side, under a calendar page: FRED is strong on history and a release behind on the day. Drawn for this site. The parts are styled by .art in assets/css/site.css. -->
+<rect class="ground" width="480" height="300"/>
+<path class="thin" d="M56 236H424"/>
+<path class="thin" d="M56 84V236"/>
+<path class="ink heavy" d="M64 206L96 198L128 204L160 184L192 190L224 168L256 174L288 148L308 136"/>
+<circle class="paper edge" cx="308" cy="136" r="7"/>
+<path class="dots strong" d="M322 140L370 152"/>
+<circle class="mark" cx="386" cy="156" r="11"/>
+<rect class="paper edge" x="352" y="56" width="68" height="62" rx="6"/>
+<path class="solid" d="M358 56H414a6 6 0 0 1 6 6V74H352V62a6 6 0 0 1 6-6Z"/>
+<path class="ink" d="M370 48V62M402 48V62"/>
+<path class="thin" d="M364 90H408M364 104H394"/>
+</svg>
