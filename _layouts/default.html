@@ -32,6 +32,17 @@ because schema.html reads page.image, and the default would become every article
 <meta property="og:image:alt" content="{{ site.title }}: {{ site.tagline }}">
 <meta property="twitter:image" content="{{ share_image }}">
 <meta name="twitter:image:alt" content="{{ site.title }}: {{ site.tagline }}">
+{%- else %}
+{%- comment -%}
+A page with its own image (the articles) gets the same size and description tags as the default one.
+Article covers are drawn at 1600×900; a page with another size sets image_width and image_height.
+image_alt describes the picture; without it, the page title stands in.
+{%- endcomment -%}
+{%- assign image_alt = page.image_alt | default: page.title %}
+<meta property="og:image:width" content="{{ page.image_width | default: 1600 }}">
+<meta property="og:image:height" content="{{ page.image_height | default: 900 }}">
+<meta property="og:image:alt" content="{{ image_alt | escape }}">
+<meta name="twitter:image:alt" content="{{ image_alt | escape }}">
 {%- endunless %}
 {% include schema.html %}
 {% feed_meta %}
