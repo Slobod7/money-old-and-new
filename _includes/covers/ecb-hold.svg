@@ -1,0 +1,12 @@
+<svg class="art" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<!-- Two rate rises as solid steps, the third step only dotted, and a pause mark in the accent: the case for holding in December. Drawn for this site. The parts are styled by .art in assets/css/site.css. -->
+<rect class="ground" width="480" height="300"/>
+<path class="thin" d="M56 244H424"/>
+<rect class="t1" x="84" y="198" width="64" height="46"/>
+<rect class="t2" x="148" y="164" width="64" height="80"/>
+<path class="ink heavy" d="M64 232H84V198H148V164H212"/>
+<path class="dots strong" d="M212 164H230V130H276"/>
+<circle class="paper edge" cx="352" cy="128" r="50"/>
+<rect class="mark" x="332" y="104" width="13" height="48" rx="4"/>
+<rect class="mark" x="359" y="104" width="13" height="48" rx="4"/>
+</svg>
