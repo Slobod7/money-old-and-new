@@ -1430,3 +1430,91 @@ th[aria-sort="descending"] .fuel-sort::after { content: " \2193"; }
   .pl-compare-table th, .pl-compare-table td { padding-right: 8px; }
   .pl-compare-table td.num { white-space: normal; }
 }
+
+/* Minimum wages vs inflation (data/minimum-wage-vs-inflation.html and its three includes:
+   pay-vs-prices-ranking.html, pay-vs-prices-country.html and pay-vs-prices-table.html, enhanced by
+   assets/js/minimum-wage-vs-inflation.js). Forest marks pay pulling ahead of prices; the cherry-red accent marks
+   prices pulling ahead of pay. On phones each ranking row stacks into two lines so the diverging bar gets the full
+   width and labels never crowd. */
+.pvp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; margin: 0 0 14px; }
+.pvp-switch { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.pvp-switch-label { font: 500 13.5px/1.4 var(--sans); color: var(--muted); }
+.pvp-switch .oil-tabs { margin-left: -8px; }
+.pvp-key-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; margin: 0 0 12px; }
+.oil-widget .pvp-key { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.pvp-key li { display: inline-flex; align-items: center; gap: 8px; }
+.pvp-swatch { flex: none; width: 14px; height: 10px; }
+.pvp-swatch.is-ahead { background: var(--forest); }
+.pvp-swatch.is-behind { background: var(--accent); }
+.oil-widget .pvp-hint { margin: 0; font-size: 13.5px; color: var(--muted); }
+.pvp-chart { position: relative; margin: 0 0 14px; }
+.pvp-axis-row { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 4.8em; gap: 14px; padding: 0 8px 6px; border-bottom: 1px solid var(--rule); }
+.pvp-axis-track { grid-column: 2; position: relative; height: 16px; }
+.pvp-tick { position: absolute; bottom: 0; transform: translateX(-50%); font-size: 12px; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pvp-tick.is-zero { color: var(--text); font-weight: 600; }
+.oil-widget .pvp-bars { margin: 0; padding: 0; list-style: none; }
+.pvp-row { margin: 0; border-bottom: 1px solid var(--rule); }
+.pvp-pick { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 4.8em; align-items: center; gap: 14px; width: 100%; min-height: 36px; margin: 0; padding: 5px 8px; border: 0; background: none; color: var(--text); font: 400 14.5px/1.3 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+.pvp-pick:hover { background: var(--panel); }
+.pvp-pick:hover .pvp-name { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.pvp-row.is-selected .pvp-pick { background: var(--panel); border-left: 3px solid var(--forest); padding-left: 5px; }
+.pvp-row.is-selected .pvp-name { font-weight: 600; color: var(--forest); }
+.pvp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pvp-track { position: relative; display: block; height: 16px; }
+.pvp-zero { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--muted); pointer-events: none; }
+.pvp-bar { position: absolute; top: 2px; height: 12px; min-width: 2px; }
+.pvp-bar.is-ahead { background: var(--forest); }
+.pvp-bar.is-behind { background: var(--accent); }
+.pvp-bar.is-even { background: var(--muted); }
+.pvp-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pvp-val.is-ahead { color: var(--forest); }
+.pvp-val.is-behind { color: var(--accent); }
+.pvp-val.is-even { color: var(--muted); }
+.pvp-tip { max-width: 280px; }
+.pvp-country-controls { align-items: end; margin-bottom: 20px; }
+.pvp-country-controls .pvp-switch { min-height: 44px; }
+.pvp-figures { max-width: 760px; margin-bottom: 22px; }
+.pvp-figures dd { font-size: 22px; }
+.pvp-line-key { margin-bottom: 8px; }
+.pvp-price-line { stroke-dasharray: 5 4; }
+.pvp-plot .oil-static-y.is-base { color: var(--text); font-weight: 600; }
+.pvp-plot { margin-bottom: 14px; }
+.pvp-country .fuel-nojs { margin-top: 12px; }
+.pvp-table { min-width: 560px; max-width: 820px; }
+.pvp-table thead th, .pvp-table thead th.num, .pvp-table thead .fuel-sort { white-space: normal; vertical-align: bottom; }
+.pvp-table thead th[data-head="then"] { padding-bottom: 16px; }
+.pvp-table th[aria-sort="ascending"] .fuel-sort::after { content: "\00a0\2191"; }
+.pvp-table th[aria-sort="descending"] .fuel-sort::after { content: "\00a0\2193"; }
+.pvp-sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.pvp-real-cell { font-weight: 600; }
+.pvp-real-cell.is-ahead { color: var(--forest); }
+.pvp-real-cell.is-behind { color: var(--accent); }
+.pvp-real-cell.is-even { color: var(--muted); }
+.pvp-table tbody tr:target > * { background: var(--panel); }
+.pvp-list .table-wrap { position: relative; }
+@media (max-width: 600px) {
+  .pvp-controls { gap: 4px 16px; }
+  .pvp-switch { gap: 0 6px; }
+  .pvp-switch .oil-tabs button { min-width: 0; padding: 0 7px; font-size: 14px; }
+  .pvp-axis-row { grid-template-columns: minmax(0, 1fr); padding: 0 0 6px; }
+  .pvp-axis-track { grid-column: 1; }
+  .pvp-tick:first-child { transform: none; }
+  .pvp-tick:last-child { transform: translateX(-100%); }
+  .pvp-tick.is-minor { display: none; }
+  .pvp-pick { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "track track"; gap: 5px 12px; min-height: 44px; padding: 9px 0; }
+  .pvp-row.is-selected .pvp-pick { padding-left: 6px; padding-right: 4px; }
+  .pvp-name { grid-area: name; font-weight: 500; }
+  .pvp-val { grid-area: val; font-size: 14.5px; }
+  .pvp-track { grid-area: track; height: 14px; }
+  .pvp-zero { top: -3px; bottom: -3px; }
+  .pvp-bar { top: 1px; height: 12px; }
+  .pvp-country { padding-bottom: 16px; }
+  .pvp-plot { margin-bottom: 44px; }
+  .pvp-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pvp-figures > div:last-child { grid-column: 1 / -1; }
+  .pvp-table { min-width: 0; font-size: 12.5px; }
+  .pvp-table thead th { font-size: 11.5px; }
+  .pvp-table th, .pvp-table td { padding-right: 6px; }
+  .pvp-table tbody th { white-space: normal; }
+  .pvp-sub { font-size: 11.5px; }
+}

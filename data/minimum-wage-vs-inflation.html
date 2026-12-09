@@ -1,0 +1,113 @@
+---
+layout: default
+title: "Did pay keep up with prices?"
+seo_title: "Did pay keep up with prices? Minimum wages vs inflation in Europe"
+description: "How each EU country’s gross monthly minimum wage kept up with consumer prices, food and energy since 2015, 2019 or 2021. Diverging ranking, country line chart and full table."
+permalink: /data/minimum-wage-vs-inflation/
+last_modified_at: 2026-12-09
+dataset: minimum_wage_vs_inflation
+dataset_schema:
+  name: "EU minimum wages vs consumer prices (HICP): real change by country since 2015"
+  temporal: "2015-01/.."
+  place: European Union
+  variables:
+    - Gross monthly national minimum wage, national currency
+    - Harmonised index of consumer prices (HICP, 2025 = 100), all items
+    - Harmonised index of consumer prices (HICP, 2025 = 100), food including alcohol and tobacco
+    - Harmonised index of consumer prices (HICP, 2025 = 100), energy
+    - Real change in gross monthly minimum wage
+  based_on:
+    - https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table?lang=en
+    - https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en
+content_checked: 2026-12-09
+jumps:
+  - { label: Ranking, href: "#pay-vs-prices-ranking-title" }
+  - { label: One country, href: "#pay-vs-prices-country-title" }
+  - { label: All countries, href: "#pay-vs-prices-table-title" }
+  - { label: Questions, href: "#pay-vs-prices-questions" }
+sources_href: "#pay-vs-prices-sources"
+faq:
+  - question: "Does this show what a minimum-wage worker takes home?"
+    answer: "No. Eurostat publishes gross monthly minimum wages: pay before income tax and the worker’s own social contributions. Changes in tax allowances or social-contribution rules can make take-home pay move differently from the gross rate, especially when a country shifts employer contributions onto the employee’s gross pay."
+  - question: "Why measure in national currency instead of euros?"
+    answer: "Because exchange-rate swings move a euro-converted wage even when neither pay nor local prices changed. Using each country’s own currency — and Eurostat’s euro-fixed series for Croatia and Bulgaria, which adopted the euro in 2023 and 2026 — compares local pay directly against local prices. For levels across borders in euros and purchasing power standards, see [Minimum wages in Europe](/data/minimum-wage-europe/)."
+  - question: "Why look at food and energy separately?"
+    answer: "Lower-paid households spend a larger share of their budget on groceries, heating, electricity and fuel than the average household in the all-items index. Switching to food or energy answers a narrower question: at the minimum wage, did food or energy get easier or harder to afford?"
+  - question: "Why is Cyprus missing from the ranking, and why do five countries show no figure?"
+    answer: "Austria, Denmark, Finland, Italy and Sweden have no national minimum wage: pay floors are set by collective agreements, sector by sector, and Eurostat flags them as not existing rather than zero. Cyprus introduced its national minimum wage on 1 January 2023, so it has no figure on 1 January 2015, 2019 or 2021; picking Cyprus in the country view shows its path since January 2023."
+  - question: "Why isn’t real change simply wage growth minus inflation?"
+    answer: "Because rising prices reduce the buying power of the pay rise as well as the original wage. If a wage rises 100% (doubling to 2.0) while prices rise 50% (to 1.5), the wage buys 2.0 ÷ 1.5 = 1.33 times as much — a real gain of +33.3%, not +50%."
+---
+{%- assign pvp = site.data.minimum_wage_vs_inflation %}
+{%- assign r = pvp.ranking %}
+{%- capture pvp_date %}{{ pvp.date | date: "%-d %B %Y" }}{% endcapture %}
+<div class="wrap calc-page pvp-page">
+<header class="page-head">
+<h1 class="page-title">Did pay keep up with prices?</h1>
+<p class="page-lede">Minimum wages against consumer prices in every EU country: did gross monthly pay pull ahead of all items, food and energy, or fall behind?</p>
+<p class="meta page-vintage"><strong>{{ r.start_label }} to {{ pvp_date }}</strong>: in {{ r.ahead }} of {{ r.count }} EU countries, the minimum wage outpaced all-item prices, from {{ r.rows.first.real_text }} in {{ r.rows.first.place }} to {{ r.rows.last.real_text }} in {{ r.rows.last.place }}<span aria-hidden="true"> · </span>Data updated {{ pvp.updated | date: "%-d %B %Y" }}</p>
+</header>
+{% include page-jumps.html %}
+<!--footnote-->
+<p><strong>Every wage figure is Eurostat’s gross monthly minimum wage in national currency (euro-fixed for euro members), not take-home pay, matched to Eurostat’s HICP monthly index for the same month.</strong> Figures run to {{ pvp_date }}; a country may have changed its rate since. Eurostat can revise both series; this page shows them as they stood when it was last updated.</p>
+<!--footnote-->
+
+<section aria-labelledby="pay-vs-prices-ranking-title">
+<h2 class="section-title" id="pay-vs-prices-ranking-title">Pay against prices across the EU</h2>
+<p class="fuel-map-key">Real change in gross monthly minimum wage <span aria-hidden="true">·</span> National currency vs HICP index <span aria-hidden="true">·</span> Matched to {{ pvp_date }}</p>
+{% include pay-vs-prices-ranking.html id="pay-vs-prices-ranking" source_in_method=true %}
+</section>
+
+<section class="fuel-section" aria-labelledby="pay-vs-prices-country-title">
+<h2 class="section-title" id="pay-vs-prices-country-title">One country, half-year by half-year</h2>
+<p class="section-intro">Pick any EU country to trace its minimum wage and consumer prices from the chosen start date, both set to 100 at the start.</p>
+{% include pay-vs-prices-country.html id="pay-vs-prices-country" source_in_method=true %}
+</section>
+
+<section class="fuel-section" aria-labelledby="pay-vs-prices-table-title">
+<h2 class="section-title" id="pay-vs-prices-table-title">All {{ pvp.total }} countries</h2>
+{% include pay-vs-prices-table.html source_in_method=true %}
+</section>
+
+{% include data-articles.html heading="This data in an article" %}
+
+<aside class="next-step" aria-labelledby="next-step-title">
+<div>
+<h2 id="next-step-title">How do minimum wages compare in euros?</h2>
+<p>Every EU country’s latest minimum wage in euros and adjusted for local prices, on a map and side by side.</p>
+</div>
+<a href="{{ '/data/minimum-wage-europe/' | relative_url }}">Minimum wages in Europe <span aria-hidden="true">→</span></a>
+</aside>
+
+<section class="fuel-section fuel-questions" aria-labelledby="pay-vs-prices-questions">
+<h2 class="section-title" id="pay-vs-prices-questions">Questions about these figures</h2>
+<div class="faq">
+{%- for item in page.faq %}
+<details><summary>{{ item.question }}</summary>{{ item.answer | markdownify }}</details>
+{%- endfor %}
+</div>
+</section>
+
+<section class="fuel-section brent-method" aria-labelledby="pay-vs-prices-sources">
+<h2 class="section-title" id="pay-vs-prices-sources">Sources &amp; method</h2>
+<p class="meta">Matched to {{ pvp_date }} (Eurostat wage period {{ pvp.period }} and HICP month {{ pvp.month | append: "-01" | date: "%B %Y" }}). Eurostat last updated minimum wages on {{ pvp.source_updated.wages | date: "%-d %B %Y" }} and HICP on {{ pvp.source_updated.prices | date: "%-d %B %Y" }}; downloaded on {{ pvp.updated | date: "%-d %B %Y" }}. Explanatory notes checked {{ page.content_checked | date: "%-d %B %Y" }}.{% if pvp.pending %} Eurostat has newer partial figures for {{ pvp.pending.date | date: "%-d %B %Y" }}; this page waits until every rated country has both its wage and matching price indices.{% endif %}</p>
+<dl class="brent-source-list">
+<div><dt>Minimum wages</dt><dd><a href="https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table?lang=en">Eurostat, monthly minimum wages (earn_mw_cur)</a>: each country’s gross national minimum wage on 1 January (S1) and 1 July (S2), in national currency (<code>NAC</code>). Where a country sets its rate by the hour, by the week or over 14 payments a year, Eurostat converts it to a monthly figure using that country’s own rule.</dd></div>
+<div><dt>Consumer prices</dt><dd><a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en">Eurostat, harmonised index of consumer prices (prc_hicp_minr)</a>: the monthly price index (<code>unit=I25</code>, 2025 = 100), not seasonally adjusted, for all items (<code>TOTAL</code>), food including alcohol and tobacco (<code>FOOD</code>), and energy (<code>NRG</code>). This dataset replaced Eurostat’s retired <code>prc_hicp_midx</code> table.</dd></div>
+<div><dt>Matching dates</dt><dd>Each start date sets the minimum wage on 1 January of that year (<code>S1</code>) against the HICP index for January of that year. The latest minimum wage (1 January or 1 July) is set against the HICP index for January or July of that same year, and the country chart plots every matched January and July in between.</dd></div>
+<div><dt>Real change</dt><dd>The one calculation this page makes on Eurostat’s figures: divide one plus the wage change by one plus the price change, then subtract one — written out, <strong>(1 + wage change) ÷ (1 + price change) − 1</strong>. Equivalently, take the ratio of the latest wage to the starting wage, divide by the ratio of the latest price index to the starting price index, and subtract one. Positive figures mean pay pulled ahead of prices; negative figures mean prices pulled ahead of pay.</dd></div>
+<div><dt>Euro changeovers</dt><dd>Croatia joined the euro in 2023 and Bulgaria in 2026. In <code>earn_mw_cur</code>, Eurostat expresses a euro-area country’s entire national-currency series in euros at the irrevocable changeover rate (“euro-fixed”), so the series runs across changeover without a break or exchange-rate jump. Countries outside the euro (Czechia, Hungary, Poland and Romania) stay in their own currencies.</dd></div>
+<div><dt>Countries without a figure</dt><dd>{{ pvp.no_national_names | join: ", " }} have no national minimum wage; Eurostat flags them “m” (data cannot exist). Cyprus introduced its national minimum wage on 1 January 2023, so it has no figure on 1 January 2015, 2019 or 2021. None are given zeros or estimates.</dd></div>
+</dl>
+<div class="faq brent-method-details">
+<details><summary>Flags, gaps and revisions</summary>
+<p>{% if pvp.flags.all_estimated.size > 0 %}Eurostat marks some early all-items HICP figures as estimates ({% for e in pvp.flags.all_estimated %}{{ e[1] }}, {{ e[2] | append: "-01" | date: "%B %Y" }}{% if e[2] != e[3] %} to {{ e[3] | append: "-01" | date: "%B %Y" }}{% endif %}{% unless forloop.last %}; {% endunless %}{% endfor %}).{% endif %}{% if pvp.flags.group_differs.size > 0 %} For food and energy, Eurostat flags figures up to {{ pvp.flags.group_differs[1] | append: "-01" | date: "%B %Y" }} as following an earlier classification definition{% if pvp.flags.group_breaks.size > 0 %}, with a series break in {% for b in pvp.flags.group_breaks %}{{ b | append: "-01" | date: "%B %Y" }}{% unless forloop.last %} and {% endunless %}{% endfor %}{% endif %}: treat 2015 food and energy comparisons as a close guide rather than exact to the tenth of a point.{% endif %}</p>
+<p>Each update checks Eurostat’s latest download against the saved files.{% if pvp.revisions.size > 0 %} At the last update, Eurostat had revised {{ pvp.revisions.size }} earlier figure{% if pvp.revisions.size > 1 %}s{% endif %}, and this page reflects the revised series.{% elsif pvp.revisions %} At the last update, no earlier figure had changed.{% endif %} Nothing is carried forward or filled in; a failed download or unexpected gap leaves the existing files untouched.</p>
+</details>
+<details><summary>Update schedule and reuse</summary>
+<p>The saved data is refreshed on the 18th of each month by a scheduled download, with manual updates possible. Eurostat publishes new minimum wages twice a year, in late January and late July, and the matching January or July HICP index follows in mid-February or mid-August, so a new half-year appears once both are published. This is not a live feed.</p>
+<p><a href="https://ec.europa.eu/eurostat/help/copyright-notice">Eurostat allows reuse of its data</a> with the source named. The real-change calculations, rankings and charts are this site’s work on those figures; Eurostat is not responsible for them.</p>
+</details>
+</div>
+</section>
+</div>

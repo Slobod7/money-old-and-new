@@ -1,7 +1,8 @@
 # Updates the data behind the charts twice a month, and checks the review dates of the facts typed by hand.
 # On the 18th, and when run by hand, it runs scripts/update-oil-data.py (the oil widgets), scripts/update-ecb-data.py
 # (the ECB rates chart), scripts/update-old-new-data.py (the old-vs-new calculator), scripts/update-inflation-data.py
-# (inflation by country), scripts/update-minimum-wage-data.py (minimum wages in Europe) and
+# (inflation by country), scripts/update-minimum-wage-data.py (minimum wages in Europe),
+# scripts/update-minimum-wage-vs-inflation-data.py (minimum wages vs inflation) and
 # scripts/update-price-levels-data.py (price levels in Europe), and commits their files, but only when the data changed.
 # On the 2nd it runs only the first two. By then they can pick up the euro area's flash inflation estimate (Eurostat
 # publishes it at the end of the month or in its first days), any ECB rate change that took effect after the 18th, and
@@ -54,6 +55,10 @@ jobs:
         if: ${{ !cancelled() && github.event.schedule != '30 6 2 * *' }}   # not on the 2nd; runs even if the others failed
         run: python3 scripts/update-minimum-wage-data.py
 
+      - name: Download minimum wages vs inflation and rebuild their files
+        if: ${{ !cancelled() && github.event.schedule != '30 6 2 * *' }}   # not on the 2nd; runs even if the others failed
+        run: python3 scripts/update-minimum-wage-vs-inflation-data.py
+
       - name: Download price levels and rebuild their files
         if: ${{ !cancelled() && github.event.schedule != '30 6 2 * *' }}   # not on the 2nd; runs even if the others failed
         run: python3 scripts/update-price-levels-data.py
@@ -67,6 +72,7 @@ jobs:
           old_new_files="assets/data/old-new.json _data/old_new.json"
           inflation_files="_data/inflation_by_country.json assets/data/inflation-by-country.json"
           wage_files="_data/minimum_wage_europe.json assets/data/minimum-wage-europe.json"
+          pvp_files="_data/minimum_wage_vs_inflation.json assets/data/minimum-wage-vs-inflation.json"
           price_level_files="_data/price_levels_europe.json assets/data/price-levels-europe.json"
           parts=()
           if ! git diff --quiet -- $oil_files; then
@@ -84,6 +90,9 @@ jobs:
           if ! git diff --quiet -- $wage_files; then
             parts+=("minimum wages to $(python3 -c 'import json; print(json.load(open("_data/minimum_wage_europe.json"))["date"])')")
           fi
+          if ! git diff --quiet -- $pvp_files; then
+            parts+=("minimum wages vs inflation to $(python3 -c 'import json; print(json.load(open("_data/minimum_wage_vs_inflation.json"))["date"])')")
+          fi
           if ! git diff --quiet -- $price_level_files; then
             parts+=("price levels for $(python3 -c 'import json; print(json.load(open("_data/price_levels_europe.json"))["year"])')")
           fi
@@ -94,7 +103,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add $oil_files $ecb_files $old_new_files $inflation_files $wage_files $price_level_files
+          git add $oil_files $ecb_files $old_new_files $inflation_files $wage_files $pvp_files $price_level_files
           message=$(printf '%s, ' "${parts[@]}")
           git commit -m "Update chart data: ${message%, }"
           git push

@@ -28,3 +28,8 @@
   where: "data/, every page: its method, its sources and its common questions"
   review_by: 2027-05-01
   check: "Read each page’s notes against its sources: a dataset renamed or replaced, a method changed, a link that no longer works. The updaters stop when a source stops updating, but not when it changes what it measures. Then update the date each page keeps for its last check (content_checked, or content_updated on the ECB page), and move this date six months on."
+
+- fact: "The euro-changeover and non-euro currency list on the minimum wages vs inflation page"
+  where: "data/minimum-wage-vs-inflation.html, in Sources & method: the Euro changeovers note"
+  review_by: 2027-05-01
+  check: "Check whether any additional EU country with a national minimum wage (Czechia, Hungary, Poland or Romania) has adopted the euro, or whether Eurostat changed its euro-fixed NAC convention in earn_mw_cur or the I25 unit in prc_hicp_minr. Update the note and content_checked if anything changed."

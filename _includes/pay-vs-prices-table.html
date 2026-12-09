@@ -1,0 +1,75 @@
+{%- comment -%}
+Full table of all 27 EU countries: gross monthly minimum wage on the chosen start date and latest date (in national
+currency, with nominal percentage change), consumer price change over the same span, and real change. Countries with
+no national minimum wage (Eurostat flag "m") and countries whose national rate began after the start date are listed
+and labelled clearly.
+  {% include pay-vs-prices-table.html %}
+Optional: source_in_method=true omits the source caption when the host page has its own sources section.
+{%- endcomment -%}
+{%- assign pvp = site.data.minimum_wage_vs_inflation -%}
+{%- assign r = pvp.ranking -%}
+{%- capture pvp_date %}{{ pvp.date | date: "%-d %B %Y" }}{% endcapture -%}
+{%- capture pvp_short_now %}{% if pvp.period contains "S1" %}Jan{% else %}Jul{% endif %} {{ pvp.period | slice: 0, 4 }}{% endcapture -%}
+<!--uses:/data/minimum-wage-vs-inflation/-->
+<figure class="oil-widget fuel-list pvp-list" id="pay-vs-prices-table" data-pvp-table data-src="{{ '/assets/data/minimum-wage-vs-inflation.json' | relative_url }}" data-period="{{ pvp.period }}">
+<div class="pvp-controls" data-controls hidden>
+<div class="pvp-switch">
+<span class="pvp-switch-label" id="pvp-tbl-start-label">Since</span>
+<div class="oil-tabs" role="group" aria-labelledby="pvp-tbl-start-label">
+{%- for s in pvp.starts %}
+<button type="button" data-start="{{ s[0] }}" aria-pressed="{% if s[0] == pvp.default_start %}true{% else %}false{% endif %}">1 Jan {{ s[0] }}</button>
+{%- endfor %}
+</div>
+</div>
+<div class="pvp-switch">
+<span class="pvp-switch-label" id="pvp-tbl-price-label">Prices</span>
+<div class="oil-tabs" role="group" aria-labelledby="pvp-tbl-price-label">
+{%- for p in pvp.prices_list %}
+<button type="button" data-price="{{ p[0] }}" aria-pressed="{% if p[0] == pvp.default_price %}true{% else %}false{% endif %}">{{ p[1] }}</button>
+{%- endfor %}
+</div>
+</div>
+<p class="fuel-sort-hint">Select a column heading to sort, or a country to see its line chart.</p>
+</div>
+<div class="table-wrap" role="region" aria-label="Minimum wages and price changes in all 27 EU countries" tabindex="0">
+<table class="data fuel-table pvp-table">
+<caption class="visually-hidden">Gross monthly minimum wages and {{ r.price_phrase }}, {{ r.start_label }} to {{ pvp_date }}</caption>
+<thead>
+<tr>
+<th scope="col" data-sort="name">Country</th>
+<th scope="col" class="num" data-head="then">Wage, Jan {{ r.start }}</th>
+<th scope="col" class="num" data-sort="wage">Wage, {{ pvp_short_now }}</th>
+<th scope="col" class="num" data-sort="price" data-head="price">All-item prices</th>
+<th scope="col" class="num" data-sort="real" aria-sort="descending">Real change</th>
+</tr>
+</thead>
+<tbody data-table-rows>
+{%- for row in r.table_rows %}
+<tr id="pay-vs-prices-table-{{ row.code }}" data-code="{{ row.code }}"{% if row.status != "rate" %} class="is-{{ row.status }}"{% endif %}>
+<th scope="row"><span data-country-name>{{ row.name }}</span></th>
+{%- if row.status == "rate" %}
+<td class="num">{{ row.wage_then_text }}</td>
+<td class="num">{{ row.wage_now_text }}<small class="pvp-sub">{{ row.wage_change_text }}</small></td>
+<td class="num">{{ row.price_change_text }}</td>
+<td class="num pvp-real-cell is-{{ row.direction }}">{{ row.real_text }}</td>
+{%- elsif row.status == "late" %}
+<td class="num">–</td>
+<td class="num">{{ row.wage_now_text }}</td>
+<td class="mw-none-cell" colspan="2">Introduced {{ row.first_date | date: "%-d %B %Y" }}</td>
+{%- else %}
+<td class="mw-none-cell" colspan="4">No national minimum wage</td>
+{%- endif %}
+</tr>
+{%- endfor %}
+</tbody>
+</table>
+</div>
+<p class="oil-note" data-table-note>From {{ r.start_label }} to {{ pvp_date }}<span data-order>, biggest real gain first</span>. Wages are gross monthly amounts in national currency (euro-fixed for countries in the euro, including Croatia and Bulgaria); the percentage under the latest wage is the nominal rise. Real change is (1 + wage change) ÷ (1 + price change) − 1. Countries without a national minimum wage set pay floors in collective agreements, sector by sector.</p>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Sources: <a href="https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table?lang=en">Eurostat, monthly minimum wages (earn_mw_cur)</a> and <a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en">HICP monthly index (prc_hicp_minr)</a>. Updated {{ pvp.updated | date: "%-d %B %Y" }}.</figcaption>
+{%- endunless %}
+</figure>
+{%- unless pvp_script %}
+{%- assign pvp_script = true %}
+<script src="{{ '/assets/js/minimum-wage-vs-inflation.js' | relative_url }}" defer></script>
+{%- endunless %}

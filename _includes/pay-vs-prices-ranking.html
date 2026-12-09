@@ -1,0 +1,81 @@
+{%- comment -%}
+Diverging bar chart: real change in each EU country's gross monthly minimum wage against consumer prices (all items,
+food or energy), from a chosen start date (1 January 2015, 2019 or 2021) to Eurostat's latest matched half-year.
+  {% include pay-vs-prices-ranking.html id="pay-vs-prices-ranking" %}
+Optional: source_in_method=true omits the source caption when the host page has its own sources section.
+Jekyll renders the opening view (1 January 2019, all items) from _data/minimum_wage_vs_inflation.json, so the chart
+reads cleanly without JavaScript. assets/js/minimum-wage-vs-inflation.js adds the start-date and price-type switches,
+hover/focus readouts, and click-to-inspect in the country view below, using assets/data/minimum-wage-vs-inflation.json.
+{%- endcomment -%}
+{%- assign pr_id = include.id | default: "pay-vs-prices-ranking" -%}
+{%- assign pvp = site.data.minimum_wage_vs_inflation -%}
+{%- assign r = pvp.ranking -%}
+{%- capture pvp_date %}{{ pvp.date | date: "%-d %B %Y" }}{% endcapture -%}
+{%- capture pvp_rows %}{% unless page.url == "/data/minimum-wage-vs-inflation/" %}{{ '/data/minimum-wage-vs-inflation/' | relative_url }}{% endunless %}#pay-vs-prices-table-{% endcapture -%}
+<!--uses:/data/minimum-wage-vs-inflation/-->
+<figure class="oil-widget pvp-ranking" id="{{ pr_id }}" data-pvp-ranking data-src="{{ '/assets/data/minimum-wage-vs-inflation.json' | relative_url }}" data-period="{{ pvp.period }}">
+<div class="pvp-controls" data-controls hidden>
+<div class="pvp-switch">
+<span class="pvp-switch-label" id="{{ pr_id }}-start-label">Since</span>
+<div class="oil-tabs" role="group" aria-labelledby="{{ pr_id }}-start-label">
+{%- for s in pvp.starts %}
+<button type="button" data-start="{{ s[0] }}" aria-pressed="{% if s[0] == pvp.default_start %}true{% else %}false{% endif %}">1 Jan {{ s[0] }}</button>
+{%- endfor %}
+</div>
+</div>
+<div class="pvp-switch">
+<span class="pvp-switch-label" id="{{ pr_id }}-price-label">Prices</span>
+<div class="oil-tabs" role="group" aria-labelledby="{{ pr_id }}-price-label">
+{%- for p in pvp.prices_list %}
+<button type="button" data-price="{{ p[0] }}" aria-pressed="{% if p[0] == pvp.default_price %}true{% else %}false{% endif %}">{{ p[1] }}</button>
+{%- endfor %}
+</div>
+</div>
+</div>
+<p class="oil-summary" data-summary aria-live="polite">{{ r.summary }}</p>
+<div class="pvp-key-bar">
+<ul class="pvp-key" aria-hidden="true">
+<li><span class="pvp-swatch is-behind"></span>Prices pulled ahead</li>
+<li><span class="pvp-swatch is-ahead"></span>Pay pulled ahead</li>
+</ul>
+<p class="pvp-hint" data-pick-hint hidden>Select a country to see its line chart.</p>
+</div>
+<div class="pvp-chart" data-chart style="--pvp-zero: {{ r.scale[3] }}%">
+<div class="pvp-axis-row" aria-hidden="true">
+<div class="pvp-axis-track" data-axis>
+{%- for t in r.ticks %}
+{%- assign t_val = t[0] -%}
+{%- assign t_minor = false -%}
+{%- if r.ticks.size > 5 -%}
+{%- assign t_mod = forloop.index0 | modulo: 2 -%}
+{%- if t_mod == 1 and t_val != 0 %}{% assign t_minor = true %}{% endif -%}
+{%- endif -%}
+<span class="pvp-tick{% if t_val == 0 %} is-zero{% endif %}{% if t_minor %} is-minor{% endif %}" style="left: {{ t[1] }}%">{% if t_val > 0 %}+{{ t_val }}%{% elsif t_val < 0 %}−{{ t_val | abs }}%{% else %}0%{% endif %}</span>
+{%- endfor %}
+</div>
+</div>
+<ol class="pvp-bars" data-bars role="list" aria-label="Real change in gross monthly minimum wage against {{ r.price_phrase }}, {{ r.start_label }} to {{ pvp_date }}">
+{%- for row in r.rows %}
+<li class="pvp-row is-{{ row.direction }}" data-code="{{ row.code }}">
+<a class="pvp-pick" href="{{ pvp_rows }}{{ row.code }}" data-code="{{ row.code }}">
+<span class="pvp-name">{{ row.name }}</span>
+<span class="pvp-track" aria-hidden="true">
+<span class="pvp-zero" style="left: {{ r.scale[3] }}%"></span>
+<span class="pvp-bar is-{{ row.direction }}" style="left: {{ row.bar_left }}%; width: {{ row.bar_width }}%"></span>
+</span>
+<span class="pvp-val is-{{ row.direction }}">{{ row.real_text }}</span>
+</a>
+</li>
+{%- endfor %}
+</ol>
+</div>
+<p class="oil-note" data-ranking-note>Real change in each country’s gross monthly minimum wage in its own currency against Eurostat’s HICP index ({{ r.price_phrase }}), from {{ r.start_label }} to {{ pvp_date }}. Shows the {{ r.count }} EU countries with a national minimum wage on both dates.{% if r.late.size > 0 %} {% for l in r.late %}{{ l.name }} introduced its national minimum wage on {{ l.first_date | date: "%-d %B %Y" }}{% unless forloop.last %}, {% endunless %}{% endfor %}.{% endif %} {{ pvp.no_national_names | join: ", " }} have no national minimum wage.</p>
+<p class="fuel-nojs" data-nojs>Switching the start date or price category needs JavaScript. Every country’s figures since {{ r.start_label }} are in the table below.</p>
+{%- unless include.source_in_method %}
+<figcaption class="oil-source">Sources: <a href="https://ec.europa.eu/eurostat/databrowser/view/earn_mw_cur/default/table?lang=en">Eurostat, monthly minimum wages (earn_mw_cur)</a> and <a href="https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en">HICP monthly index (prc_hicp_minr)</a>. Real change by Money, Old and New. Updated {{ pvp.updated | date: "%-d %B %Y" }}.{% unless page.url == "/data/minimum-wage-vs-inflation/" %} <a href="{{ '/data/minimum-wage-vs-inflation/' | relative_url }}">Every country and the line chart</a>.{% endunless %}</figcaption>
+{%- endunless %}
+</figure>
+{%- unless pvp_script %}
+{%- assign pvp_script = true %}
+<script src="{{ '/assets/js/minimum-wage-vs-inflation.js' | relative_url }}" defer></script>
+{%- endunless %}

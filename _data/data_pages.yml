@@ -39,3 +39,7 @@
   title: Minimum wages in Europe
   description: "Each EU country’s minimum wage in euros and adjusted for prices, and how the order changes."
   url: /data/minimum-wage-europe/
+- label: Chart
+  title: "Did pay keep up with prices?"
+  description: "Whether each EU country’s minimum wage outpaced consumer prices, food and energy since 2015, 2019 or 2021."
+  url: /data/minimum-wage-vs-inflation/
