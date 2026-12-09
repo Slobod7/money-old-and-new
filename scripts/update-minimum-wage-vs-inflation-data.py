@@ -108,8 +108,8 @@ WAGE_FLAGS = {'e': 'estimated', 'p': 'provisional', 'b': 'break in series', 'd':
 HICP_FLAGS = {'e': 'estimated', 'p': 'provisional', 'b': 'break in series', 'd': 'definition differs'}
 
 # Gridline steps for the hero diverging bar chart and the country indexed-to-100 line chart
-BAR_STEPS = (5, 10, 20, 25, 50)
-BAR_MAX_SPANS = 8
+BAR_STEPS = (5, 10, 20, 40, 50, 100)
+BAR_MAX_SPANS = 6
 INDEX_STEPS = (5, 10, 20, 25, 50, 100)
 INDEX_MAX_SPANS = 6
 
@@ -377,6 +377,16 @@ def ranking_summary(start_date, price_phrase, rows):
     return '{}, the minimum wage matched {} in all {} EU countries.'.format(since, price_phrase, n)
 
 
+def row_note(code, start_date):
+    """Short note attached to a country's row when a statutory rule distorts a pre-2018 gross comparison."""
+    if code == 'RO' and start_date < '2018-01-01':
+        return (
+            'Includes the 1 Jan 2018 rise from 1,450 to 1,900 lei gross, mostly because social contributions moved to the employee, so take-home pay rose less than this.',
+            '1 Jan 2018 contribution shift (1,450 to 1,900 lei)',
+        )
+    return '', ''
+
+
 def country_sentence(code, name, start_date, price_phrase, w_tenths, p_tenths, r_tenths, state, first_date=None):
     """The verdict sentence above the country view."""
     if state == 'none':
@@ -392,9 +402,12 @@ def country_sentence(code, name, start_date, price_phrase, w_tenths, p_tenths, r
                         _outcome_clause(r_tenths)))
     cur = CURRENCIES.get(code)
     in_cur = ' in ' + cur[2].split()[-1] if cur else ''
-    return ('Since {}, {} minimum wage {} {}{} while {} {} {}: {}.'
-            .format(long_date(start_date), possessive(name), _moved_verb(w_tenths), tenths_abs(w_tenths) + '%', in_cur,
-                    price_phrase, _moved_verb(p_tenths), tenths_abs(p_tenths) + '%', _outcome_clause(r_tenths)))
+    sentence = ('Since {}, {} minimum wage {} {}{} while {} {} {}: {}.'
+                .format(long_date(start_date), possessive(name), _moved_verb(w_tenths), tenths_abs(w_tenths) + '%', in_cur,
+                        price_phrase, _moved_verb(p_tenths), tenths_abs(p_tenths) + '%', _outcome_clause(r_tenths)))
+    if code == 'RO' and start_date < '2018-01-01':
+        sentence += ' That gross rise includes the 1 January 2018 jump from 1,450 to 1,900 lei, mostly from shifting social contributions from employer to employee.'
+    return sentence
 
 
 def _moved_verb(t):
@@ -581,7 +594,8 @@ def assemble(w_values, w_flags, w_updated, period_list, hicp_values, hicp_flags,
             wt = pct_tenths(w1, w0)
             pt = pct_tenths(p1, p0)
             rt = real_tenths(w1, w0, p1, p0)
-            ranked_rows.append({
+            note, table_note = row_note(code, period_date(s_meta[1]))
+            row = {
                 'code': code, 'name': names[code], 'place': place(names[code]),
                 'currency': CURRENCIES.get(code, ['EUR'])[0],
                 'status': 'rate',
@@ -592,7 +606,11 @@ def assemble(w_values, w_flags, w_updated, period_list, hicp_values, hicp_flags,
                 'price_change_tenths': pt, 'price_change_text': signed_pct(pt),
                 'real_tenths': rt, 'real_text': signed_pct(rt),
                 'direction': 'ahead' if rt > 0 else 'behind' if rt < 0 else 'even',
-            })
+            }
+            if note:
+                row['note'] = note
+                row['table_note'] = table_note
+            ranked_rows.append(row)
         ranked_rows.sort(key=lambda r: (-r['real_tenths'], r['name']))
         late_rows.sort(key=lambda r: r['name'])
         scale = diverging_scale([r['real_tenths'] for r in ranked_rows])

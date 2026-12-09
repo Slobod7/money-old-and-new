@@ -46,7 +46,7 @@ Optional: source_in_method=true omits the source caption when the host page has 
 <tbody data-table-rows>
 {%- for row in r.table_rows %}
 <tr id="pay-vs-prices-table-{{ row.code }}" data-code="{{ row.code }}"{% if row.status != "rate" %} class="is-{{ row.status }}"{% endif %}>
-<th scope="row"><span data-country-name>{{ row.name }}</span></th>
+<th scope="row"><span data-country-name>{{ row.name }}</span>{% if row.table_note %}<small class="pvp-table-note">{{ row.table_note }}</small>{% endif %}</th>
 {%- if row.status == "rate" %}
 <td class="num">{{ row.wage_then_text }}</td>
 <td class="num">{{ row.wage_now_text }}<small class="pvp-sub">{{ row.wage_change_text }}</small></td>

@@ -162,12 +162,22 @@ class ArithmeticAndScaleTests(unittest.TestCase):
 
     def test_diverging_and_index_scales(self):
         self.assertEqual(m.diverging_scale([-11, 498]), [-10, 50, 10, 16.67])
-        self.assertEqual(m.diverging_scale([50, 320]), [0, 35, 5, 0.0])
-        self.assertEqual(m.diverging_scale([-215, 355]), [-30, 40, 10, 42.86])
-        self.assertEqual(m.diverging_scale([-14, 1576]), [-25, 175, 25, 12.5])
+        self.assertEqual(m.diverging_scale([50, 320]), [0, 40, 10, 0.0])
+        self.assertEqual(m.diverging_scale([-215, 355]), [-40, 40, 20, 50.0])
+        self.assertEqual(m.diverging_scale([-14, 1576]), [-40, 160, 40, 20.0])
         self.assertEqual(m.index_scale([100.0, 216.8]), [100, 220, 20])
         self.assertEqual(m.index_scale([98.0, 124.0]), [95, 125, 5])
         self.assertEqual(m.index_scale([100.0, 443.6]), [100, 500, 100])
+
+    def test_romania_pre_2018_tax_shift_note(self):
+        self.assertIn('1,450 to 1,900 lei', m.row_note('RO', '2015-01-01')[0])
+        self.assertIn('1,450 to 1,900 lei', m.row_note('RO', '2015-01-01')[1])
+        self.assertEqual(m.row_note('RO', '2019-01-01'), ('', ''))
+        self.assertEqual(m.row_note('DE', '2015-01-01'), ('', ''))
+        s15 = m.country_sentence('RO', 'Romania', '2015-01-01', 'all-item prices', 3436, 722, 1576, 'rate')
+        s19 = m.country_sentence('RO', 'Romania', '2019-01-01', 'all-item prices', 1079, 632, 274, 'rate')
+        self.assertIn('1,450 to 1,900 lei', s15)
+        self.assertNotIn('1,450 to 1,900 lei', s19)
 
 
 class AssembleAndGuardTests(unittest.TestCase):

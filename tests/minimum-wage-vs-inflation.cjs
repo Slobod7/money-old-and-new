@@ -39,6 +39,16 @@ for (const start of ['2015', '2019', '2021']) {
     same(view.none.map(r => r.code), ['AT', 'DK', 'FI', 'IT', 'SE'], `${start} ${price} none`);
     same(view.table_rows.length, 27, `${start} ${price} table has all 27`);
     same(view.ahead + view.behind + view.even, 21, `${start} ${price} tallies sum to 21`);
+    // Uniform even axis steps (at most 7 ticks = 6 spans, step is even on 2015)
+    assert.ok(view.ticks.length <= 7, `${start} ${price} at most 7 ticks`);
+    if (start === '2015') same(view.scale[2] % 2, 0, `${start} ${price} even step`);
+    // Romania carries the 2018 tax-shift note only when start is before 2018
+    const roRow = view.rows.find(r => r.code === 'RO');
+    if (start === '2015') assert.ok(roRow.note && roRow.note.includes('1,450 to 1,900 lei'), `RO ${price} 2015 note`);
+    else same(roRow.note, undefined, `RO ${price} ${start} has no 2018 note`);
+    const roCountry = P.buildCountry(d, 'RO', start, price);
+    if (start === '2015') assert.ok(roCountry.sentence.includes('1,450 to 1,900 lei'), `RO ${price} 2015 sentence`);
+    else assert.ok(!roCountry.sentence.includes('1,450 to 1,900 lei'), `RO ${price} ${start} no 2018 note`);
     // Descending sort by real_tenths
     for (let i = 1; i < view.rows.length; i++) {
       assert.ok(view.rows[i - 1].real_tenths >= view.rows[i].real_tenths, `${start} ${price} sorted`);

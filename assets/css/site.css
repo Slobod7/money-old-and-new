@@ -1457,7 +1457,10 @@ th[aria-sort="descending"] .fuel-sort::after { content: " \2193"; }
 .pvp-pick { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 4.8em; align-items: center; gap: 14px; width: 100%; min-height: 36px; margin: 0; padding: 5px 8px; border: 0; background: none; color: var(--text); font: 400 14.5px/1.3 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
 .pvp-pick:hover { background: var(--panel); }
 .pvp-pick:hover .pvp-name { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.pvp-row.is-selected .pvp-pick { background: var(--panel); border-left: 3px solid var(--forest); padding-left: 5px; }
+.pvp-row.is-selected { background: var(--panel); border-left: 3px solid var(--forest); }
+.pvp-row.is-selected .pvp-pick { padding-left: 5px; }
+.pvp-row.is-selected .pvp-pick:hover { background: transparent; }
+.pvp-row.is-selected .pvp-row-note { padding-left: 5px; }
 .pvp-row.is-selected .pvp-name { font-weight: 600; color: var(--forest); }
 .pvp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pvp-track { position: relative; display: block; height: 16px; }
@@ -1470,6 +1473,7 @@ th[aria-sort="descending"] .fuel-sort::after { content: " \2193"; }
 .pvp-val.is-ahead { color: var(--forest); }
 .pvp-val.is-behind { color: var(--accent); }
 .pvp-val.is-even { color: var(--muted); }
+.oil-widget .pvp-row-note { margin: 0 0 8px; padding: 0 8px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .pvp-tip { max-width: 280px; }
 .pvp-country-controls { align-items: end; margin-bottom: 20px; }
 .pvp-country-controls .pvp-switch { min-height: 44px; }
@@ -1486,6 +1490,7 @@ th[aria-sort="descending"] .fuel-sort::after { content: " \2193"; }
 .pvp-table th[aria-sort="ascending"] .fuel-sort::after { content: "\00a0\2191"; }
 .pvp-table th[aria-sort="descending"] .fuel-sort::after { content: "\00a0\2193"; }
 .pvp-sub { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.pvp-table-note { display: block; max-width: 24em; margin-top: 3px; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--muted); white-space: normal; }
 .pvp-real-cell { font-weight: 600; }
 .pvp-real-cell.is-ahead { color: var(--forest); }
 .pvp-real-cell.is-behind { color: var(--accent); }
@@ -1500,9 +1505,10 @@ th[aria-sort="descending"] .fuel-sort::after { content: " \2193"; }
   .pvp-axis-track { grid-column: 1; }
   .pvp-tick:first-child { transform: none; }
   .pvp-tick:last-child { transform: translateX(-100%); }
-  .pvp-tick.is-minor { display: none; }
   .pvp-pick { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "track track"; gap: 5px 12px; min-height: 44px; padding: 9px 0; }
   .pvp-row.is-selected .pvp-pick { padding-left: 6px; padding-right: 4px; }
+  .oil-widget .pvp-row-note { padding: 0; font-size: 12.5px; }
+  .pvp-row.is-selected .pvp-row-note { padding-left: 6px; padding-right: 4px; }
   .pvp-name { grid-area: name; font-weight: 500; }
   .pvp-val { grid-area: val; font-size: 14.5px; }
   .pvp-track { grid-area: track; height: 14px; }
@@ -1516,5 +1522,6 @@ th[aria-sort="descending"] .fuel-sort::after { content: " \2193"; }
   .pvp-table thead th { font-size: 11.5px; }
   .pvp-table th, .pvp-table td { padding-right: 6px; }
   .pvp-table tbody th { white-space: normal; }
+  .pvp-table-note { max-width: 14em; font-size: 11px; }
   .pvp-sub { font-size: 11.5px; }
 }

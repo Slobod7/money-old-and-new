@@ -13,8 +13,8 @@
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var MINUS = '−';
-  var BAR_STEPS = [5, 10, 20, 25, 50];
-  var BAR_MAX_SPANS = 8;
+  var BAR_STEPS = [5, 10, 20, 40, 50, 100];
+  var BAR_MAX_SPANS = 6;
   var INDEX_STEPS = [5, 10, 20, 25, 50, 100];
   var INDEX_MAX_SPANS = 6;
   var SVG = 'http://www.w3.org/2000/svg';
@@ -236,6 +236,16 @@
     return since + ', the minimum wage matched ' + pricePhrase + ' in all ' + n + ' EU countries.';
   }
 
+  function rowNote(code, startDate) {
+    if (code === 'RO' && startDate < '2018-01-01') {
+      return [
+        'Includes the 1 Jan 2018 rise from 1,450 to 1,900 lei gross, mostly because social contributions moved to the employee, so take-home pay rose less than this.',
+        '1 Jan 2018 contribution shift (1,450 to 1,900 lei)'
+      ];
+    }
+    return ['', ''];
+  }
+
   function countrySentence(d, code, startDate, pricePhrase, wTenths, pTenths, rTenths, state, firstDate) {
     var name = d.names[code];
     if (state === 'none') {
@@ -250,9 +260,13 @@
     }
     var cur = d.currency[code];
     var inCur = cur.iso !== 'EUR' ? ' in ' + cur.label.split(' ').pop() : '';
-    return 'Since ' + longDate(startDate) + ', ' + possessive(name) + ' minimum wage ' + movedVerb(wTenths) + ' ' +
+    var sentence = 'Since ' + longDate(startDate) + ', ' + possessive(name) + ' minimum wage ' + movedVerb(wTenths) + ' ' +
       tenthsAbs(wTenths) + '%' + inCur + ' while ' + pricePhrase + ' ' + movedVerb(pTenths) + ' ' +
       tenthsAbs(pTenths) + '%: ' + outcomeClause(rTenths) + '.';
+    if (code === 'RO' && startDate < '2018-01-01') {
+      sentence += ' That gross rise includes the 1 January 2018 jump from 1,450 to 1,900 lei, mostly from shifting social contributions from employer to employee.';
+    }
+    return sentence;
   }
 
   // View builders -------------------------------------------------------------------------------------
@@ -286,7 +300,8 @@
       var wt = pctTenths(w1, w0);
       var pt = pctTenths(p1, p0);
       var rt = realTenths(w1, w0, p1, p0);
-      ratedRows.push({
+      var notes = rowNote(code, startDate);
+      var row = {
         code: code, name: d.names[code], place: place(d.names[code]), currency: d.currency[code].iso,
         status: 'rate',
         wage_then: w0, wage_then_text: national(d, code, w0),
@@ -296,7 +311,9 @@
         price_change_tenths: pt, price_change_text: signedPct(pt),
         real_tenths: rt, real_text: signedPct(rt),
         direction: rt > 0 ? 'ahead' : rt < 0 ? 'behind' : 'even'
-      });
+      };
+      if (notes[0]) { row.note = notes[0]; row.table_note = notes[1]; }
+      ratedRows.push(row);
     });
 
     ratedRows.sort(function (a, b) { return (b.real_tenths - a.real_tenths) || byName(d, a.code, b.code); });
@@ -440,7 +457,7 @@
     tenthsAbs: tenthsAbs, signedPct: signedPct, amount: amount, national: national, place: place,
     possessive: possessive, join: join, periodDate: periodDate, shortPeriod: shortPeriod,
     longDate: longDate, monthName: monthName, divergingScale: divergingScale, indexScale: indexScale,
-    rankingSummary: rankingSummary, countrySentence: countrySentence, buildRanking: buildRanking,
+    rankingSummary: rankingSummary, rowNote: rowNote, countrySentence: countrySentence, buildRanking: buildRanking,
     buildCountry: buildCountry, tableOrder: tableOrder, parseHash: parseHash, hashFor: hashFor
   };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
@@ -525,11 +542,10 @@
       chart.style.setProperty('--pvp-zero', view.scale[3] + '%');
 
       axis.textContent = '';
-      view.ticks.forEach(function (t, i) {
+      view.ticks.forEach(function (t) {
         var val = t[0], pctPos = t[1];
-        var minor = view.ticks.length > 5 && i % 2 === 1 && val !== 0;
         var label = val > 0 ? '+' + val + '%' : val < 0 ? MINUS + Math.abs(val) + '%' : '0%';
-        var sp = el('span', 'pvp-tick' + (val === 0 ? ' is-zero' : '') + (minor ? ' is-minor' : ''), axis, label);
+        var sp = el('span', 'pvp-tick' + (val === 0 ? ' is-zero' : ''), axis, label);
         sp.style.left = pctPos + '%';
       });
 
@@ -544,7 +560,7 @@
         btn.type = 'button';
         btn.setAttribute('data-code', row.code);
         btn.setAttribute('aria-pressed', String(row.code === state.sel));
-        btn.setAttribute('aria-label', row.name + ': ' + row.real_text + ' real change (wage ' + row.wage_change_text + ', ' + view.price_phrase + ' ' + row.price_change_text + ')');
+        btn.setAttribute('aria-label', row.name + ': ' + row.real_text + ' real change (wage ' + row.wage_change_text + ', ' + view.price_phrase + ' ' + row.price_change_text + ')' + (row.note ? '. ' + row.note : ''));
         el('span', 'pvp-name', btn, row.name);
         var track = el('span', 'pvp-track', btn);
         track.setAttribute('aria-hidden', 'true');
@@ -553,6 +569,7 @@
         bar.style.left = row.bar_left + '%';
         bar.style.width = row.bar_width + '%';
         el('span', 'pvp-val is-' + row.direction, btn, row.real_text);
+        if (row.note) el('p', 'pvp-row-note', li, row.note);
 
         btn.addEventListener('click', function () {
           ctx.select(row.code);
@@ -818,6 +835,7 @@
         } else {
           th.textContent = row.name;
         }
+        if (row.table_note) el('small', 'pvp-table-note', th, row.table_note);
         if (row.status === 'rate') {
           el('td', 'num', tr, row.wage_then_text);
           var tdNow = el('td', 'num', tr, row.wage_now_text);
