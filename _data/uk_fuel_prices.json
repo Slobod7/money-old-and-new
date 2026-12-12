@@ -1,10 +1,10 @@
 {
-"updated":"2026-12-04",
-"week":"2026-11-30",
-"eu_week":"2026-11-30",
-"gbp_per_eur":0.8349,
-"petrol":{"pence":"157.47","per1000":1574.7,"eur":"1.886"},
-"diesel":{"pence":"190.02","per1000":1900.2,"eur":"2.276"},
+"updated":"2026-12-12",
+"week":"2026-12-07",
+"eu_week":"2026-12-07",
+"gbp_per_eur":0.8367,
+"petrol":{"pence":"153.62","per1000":1536.2,"eur":"1.836"},
+"diesel":{"pence":"187.44","per1000":1874.4,"eur":"2.240"},
 "sources":{"prices":"Department for Energy Security and Net Zero, Weekly road fuel prices: average UK pump prices of ultra-low-sulphur unleaded petrol and diesel, pence a litre. Contains public sector information licensed under the Open Government Licence v3.0.","rate":"European Central Bank, euro reference rate for the pound sterling (EXR D.GBP.EUR.SP00.A), on the day of the prices or the last day before it"},
 "source_url":"https://www.gov.uk/government/statistics/weekly-road-fuel-prices"
 }
