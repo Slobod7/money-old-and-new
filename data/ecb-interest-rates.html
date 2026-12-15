@@ -42,6 +42,17 @@ sources_href: "#ecb-source-series"
 {% include ecb-rate-changes.html %}
 {% include data-articles.html %}
 {% include rate-change-impact.html %}
+{%- comment -%} A hand-picked argument piece on the rate path. data-articles.html above only finds articles that embed this page's chart. {%- endcomment -%}
+{%- assign hold_post = site.posts | where: "url", "/articles/ecb-should-hold-december/" | first -%}
+{%- if hold_post %}
+<aside class="next-step" aria-labelledby="ecb-argued-title">
+<div>
+<h2 id="ecb-argued-title">My case on the December 2026 decision</h2>
+<p>{{ hold_post.title }}</p>
+</div>
+<a href="{{ hold_post.url | relative_url }}">Read the argument <span aria-hidden="true">→</span></a>
+</aside>
+{%- endif %}
 <section class="ecb-faq" aria-labelledby="ecb-faq-title">
 <h2 class="section-title" id="ecb-faq-title">Frequently asked questions</h2>
 <div class="faq">
