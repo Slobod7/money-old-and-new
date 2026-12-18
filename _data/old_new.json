@@ -1,22 +1,22 @@
 {
-"updated":"2026-11-18",
-"to":"2026-09",
-"hicp_to":"2026-10",
+"updated":"2026-12-18",
+"to":"2026-10",
+"hicp_to":"2026-11",
 "deposit_filled":[],
 "from":{"cash":"1999-01","deposit":"2000-01","bund":"1999-01","gold":"1999-01","us":"1999-01","europe":"1999-01","bitcoin":"2010-07"},
 "unavailable":[{"name":"Bitcoin","from":"2010-07"}],
-"since":{"from":"1999-01","prices_up":"82","drawer":"549"},
-"faq":{"to":"September 2026","prices_up":"82%","drawer":"€549","lost":"45%","europe_2000":"3.0%","europe_2003":"6.8%","europe_2009":"8.5%","deposit_2000":"−0.3%","gold_1999":"8.0%"},
+"since":{"from":"1999-01","prices_up":"83","drawer":"547"},
+"faq":{"to":"October 2026","prices_up":"83%","drawer":"€547","lost":"45%","europe_2000":"3.0%","europe_2003":"6.8%","europe_2009":"8.5%","deposit_2000":"−0.3%","gold_1999":"7.8%"},
 "start":"2000-01",
 "amount":"1,000",
-"put_in_real":"1,788",
+"put_in_real":"1,796",
 "cols":["asset","value","annual","fall"],
 "rows":[
-["Gold","13,390","7.8%","−35.1%"],
-["US stocks","7,961","5.8%","−65.0%"],
-["European stocks","4,258","3.3%","−54.8%"],
-["German bonds","2,127","0.7%","−41.6%"],
-["Bank deposit","1,667","−0.3%","−17.9%"],
-["Cash at home","1,000","−2.2%","−44.1%"]
+["Gold","13,080","7.7%","−35.1%"],
+["US stocks","8,030","5.8%","−65.0%"],
+["European stocks","4,331","3.3%","−54.8%"],
+["German bonds","2,143","0.7%","−41.6%"],
+["Bank deposit","1,670","−0.3%","−18.1%"],
+["Cash at home","1,000","−2.2%","−44.3%"]
 ]
 }
