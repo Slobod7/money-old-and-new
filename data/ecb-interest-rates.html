@@ -6,7 +6,7 @@ description: "The ECB's main refinancing rate and deposit rate against euro area
 permalink: /data/ecb-interest-rates/
 redirect_from: /ecb-interest-rates/
 content_updated: "2026-11-03"
-last_modified_at: 2026-11-28
+last_modified_at: 2026-12-21
 dataset: ecb_rates_inflation
 dataset_schema:
   name: "ECB interest rates and euro area inflation, monthly since 2007"
@@ -36,6 +36,10 @@ sources_href: "#ecb-source-series"
 <p class="page-lede">The ECB’s deposit and main refinancing rates alongside euro area inflation, from {{ ecb.first_month | append: "-01" | date: "%B %Y" }} to {{ ecb.hicp_to | append: "-01" | date: "%B %Y" }}. Explore monthly values and see when rate changes took effect.</p>
 <p class="meta page-vintage">Deposit rate <strong>{{ ecb.latest.deposit | replace: "-", "−" }}%</strong>, main rate <strong>{{ ecb.latest.main | replace: "-", "−" }}%</strong>{% if ecb.rates_to != ecb.updated %} on {{ ecb.rates_to | date: "%-d %B %Y" }}{% endif %}<span aria-hidden="true"> · </span>Inflation through {{ ecb.hicp_to | append: "-01" | date: "%B %Y" }}<span aria-hidden="true"> · </span>Data updated {{ ecb.updated | date: "%-d %B %Y" }}</p>
 </header>
+{%- comment -%} Typed by hand: it shows until the data update picks up the rates in force from 23 December 2026. {%- endcomment -%}
+{%- if ecb.latest.deposit == "2.50" %}
+<p class="ecb-reading-note"><strong>From 23 December 2026:</strong> the deposit rate is 2.75% and the main rate 2.90%, after the ECB’s <a href="https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html">17 December decision</a>. The chart adds the change at its next data update.</p>
+{%- endif %}
 {% include page-jumps.html %}
 <p class="ecb-reading-note">Hover or tap to read a month. With a keyboard, focus the chart and use the arrow keys.</p>
 {% include ecb-rates-chart.html id="ecb-rates" source_in_method=true %}
@@ -48,7 +52,7 @@ sources_href: "#ecb-source-series"
 <aside class="next-step" aria-labelledby="ecb-argued-title">
 <div>
 <h2 id="ecb-argued-title">My case on the December 2026 decision</h2>
-<p>{{ hold_post.title }}</p>
+<p>I argued for a hold. The ECB raised its deposit rate to 2.75%. How my tests came out, and what I got wrong.</p>
 </div>
 <a href="{{ hold_post.url | relative_url }}">Read the argument <span aria-hidden="true">→</span></a>
 </aside>

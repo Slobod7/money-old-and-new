@@ -16,8 +16,8 @@
 
 - fact: "The home page’s figures for deposit rates, inflation and the ECB’s deposit rate"
   where: "index.html, in the faq front matter: the answers on savings, on ECB decisions and on the official inflation rate"
-  review_by: 2026-12-05
-  check: "Once a month, after the ECB publishes a new month’s bank deposit rates, early in the month. On 27 November 2026 the answers gave September 2026; October’s deposit rates are due in early December, and October’s inflation (4.0%) is already out. “Its second rise this year” stops being true on 1 January 2027, or sooner if the ECB moves. Then set faq_checked to the day you checked."
+  review_by: 2027-01-08
+  check: "Once a month, after the ECB publishes a new month’s bank deposit rates, early in the month. On 19 December 2026 the answers gave October 2026’s deposit rates, November 2026’s inflation and the ECB’s rate from 23 December; November’s deposit rates are due in early January, and the next ECB decision is on 4 February 2027. Then set faq_checked to the day you checked."
 
 - fact: "Spain’s 20-cent fuel duty cut, in the fuel page’s answer on tax"
   where: "data/europe-fuel-prices.html, in the faq front matter: the answer that cites Royal Decree-law 25/2026"
