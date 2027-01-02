@@ -1,13 +1,13 @@
 {
-"updated":"2026-12-18",
-"eia_release":"2026-12-16",
-"brent_to":"2026-12-15",
+"updated":"2027-01-02",
+"eia_release":"2026-12-30",
+"brent_to":"2026-12-29",
 "cpi_to":"2026-11",
 "hicp_to":"2026-11",
 "partial_year":2026,
 "cpi_filled":["2025-10"],
 "hicp_filled":[],
-"calculator_default":{"date":"2000-01-04","price":"23.95","barrels":"41.75","value":"3,479","latest_price":"83.33"},
+"calculator_default":{"date":"2000-01-04","price":"23.95","barrels":"41.75","value":"3,678","latest_price":"88.09"},
 "cols":["year","avg_usd","avg_today_usd"],
 "rows":[
 [1990,"23.76","61.32"],
@@ -46,6 +46,6 @@
 [2023,"82.49","91.29"],
 [2024,"80.52","86.55"],
 [2025,"69.14","72.36"],
-[2026,"96.18","97.44"]
+[2026,"95.99","97.25"]
 ]
 }
